@@ -60,6 +60,7 @@ const descriptions = new Map();
 let internalLinks = 0;
 let jsonLdBlocks = 0;
 const guideSources = new Map();
+const blogSources = new Map();
 const pageWeights = [];
 
 const NOT_FOUND_ROUTES = new Set(['/404.html', '/404/', '/_not-found/']);
@@ -135,6 +136,18 @@ for (const [route, file] of routes) {
     if (!/Last reviewed:/.test(html)) fail(`${route}: missing last-reviewed date`);
     if (!/Safety first/.test(html)) fail(`${route}: missing safety box`);
   }
+  // blog post checks
+  if (route.startsWith('/blog/') && route !== '/blog/') {
+    const sourcesBlock = html.split('id="sources"')[1] ?? '';
+    const sourceLinks = [...sourcesBlock.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
+    if (sourceLinks.length < 2) fail(`${route}: only ${sourceLinks.length} source links`);
+    blogSources.set(route, sourceLinks);
+    if (!/Source-verified/.test(html)) fail(`${route}: missing Source-verified stamp`);
+    if (!/Content verified against/.test(html)) fail(`${route}: missing content-verified line`);
+    if (!/When to call a professional/.test(html)) fail(`${route}: missing call-a-pro box`);
+    if (!html.includes('"@type":"BlogPosting"')) fail(`${route}: BlogPosting schema missing`);
+    if (!html.includes('"@type":"BreadcrumbList"')) fail(`${route}: BreadcrumbList schema missing`);
+  }
 }
 
 // sitemap + robots consistency, orphan check
@@ -178,6 +191,8 @@ notes.push(`Unique titles: ${titles.size}, unique descriptions: ${descriptions.s
 notes.push(`JSON-LD blocks parsed: ${jsonLdBlocks}`);
 notes.push(`Sitemap URLs: ${sitemapUrls.length}`);
 notes.push(`Guides checked: ${guideSources.size}, source links total: ${[...guideSources.values()].flat().length}`);
+notes.push(`Blog posts checked: ${blogSources.size}, source links total: ${[...blogSources.values()].flat().length}`);
+if (blogSources.size !== 32) fail(`expected 32 blog posts, found ${blogSources.size}`);
 notes.push(`Heaviest page: ${pageWeights[0].route} ${pageWeights[0].kb} KB; lightest: ${pageWeights.at(-1).route} ${pageWeights.at(-1).kb} KB`);
 const totalKb = Math.round(allFiles.reduce((s, f) => s + statSync(f).size, 0) / 1024);
 notes.push(`Total export size: ${totalKb} KB across ${allFiles.length} files`);

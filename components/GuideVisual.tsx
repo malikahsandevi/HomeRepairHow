@@ -51,11 +51,45 @@ function Label({
 }) {
   return (
     <g>
-      <line x1={x} y1={y} x2={tx} y2={ty} className="gv-leader" />
+      <line x1={x} y1={y + 7} x2={tx} y2={ty} className="gv-leader" />
       <circle cx={tx} cy={ty} r="3.5" className="gv-dot" />
       <text x={x} y={y} textAnchor={anchor} className="gv-label">
         {text}
       </text>
+    </g>
+  );
+}
+
+
+/** Numbered callout badge matching the guide step numbers. */
+function Badge({ x, y, n }: { x: number; y: number; n: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r="13" className="gv-badge" />
+      <text x={x} y={y + 5} textAnchor="middle" className="gv-badge-text">{n}</text>
+    </g>
+  );
+}
+
+/** Bold action arrow: path plus a filled head at (hx,hy) rotated deg. */
+function Action({ d, hx, hy, deg = 0 }: { d: string; hx: number; hy: number; deg?: number }) {
+  return (
+    <g>
+      <path d={d} className="gv-action" />
+      <path d="M0 -9 L16 0 L0 9 z" className="gv-action-head" transform={`translate(${hx} ${hy}) rotate(${deg})`} />
+    </g>
+  );
+}
+
+function Mark({ x, y, ok }: { x: number; y: number; ok: boolean }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r="12" className={ok ? 'gv-mark-ok' : 'gv-mark-bad'} />
+      {ok ? (
+        <path d={`M${x - 6} ${y} l4.5 4.5 L${x + 7} ${y - 5}`} className="gv-mark-line" />
+      ) : (
+        <path d={`M${x - 5} ${y - 5} L${x + 5} ${y + 5} M${x + 5} ${y - 5} L${x - 5} ${y + 5}`} className="gv-mark-line" />
+      )}
     </g>
   );
 }
@@ -93,6 +127,12 @@ function RunningToilet({ labels }: { labels: boolean }) {
           <Label x={18} y={112} tx={126} ty={108} text="Water level" />
           <Label x={382} y={76} tx={250} ty={92} text="Overflow" anchor="end" />
           <Label x={382} y={196} tx={226} ty={188} text="Flapper" anchor="end" />
+          <Badge x={96} y={130} n={1} />
+          <Badge x={168} y={128} n={2} />
+          <Badge x={238} y={206} n={3} />
+          <Action d="M186 158 q14 -18 30 -22" hx={218} hy={135} deg={-18} />
+          <Mark x={206} y={214} ok />
+          <Mark x={262} y={62} ok={false} />
         </>
       )}
     </g>
@@ -129,6 +169,11 @@ function SinkDrain({ labels }: { labels: boolean }) {
           <Label x={382} y={150} tx={330} ty={200} text="Plunger" anchor="end" />
           <Label x={382} y={262} tx={212} ty={268} text="Clog here" anchor="end" />
           <Label x={60} y={286} tx={172} ty={262} text="P-trap" />
+          <Badge x={300} y={104} n={1} />
+          <Badge x={232} y={246} n={2} />
+          <Action d="M330 120 v44" hx={330} hy={170} deg={90} />
+          <Action d="M96 176 q30 14 58 10" hx={158} hy={186} deg={8} />
+          <Mark x={214} y={288} ok={false} />
         </>
       )}
     </g>
@@ -161,6 +206,11 @@ function UnclogToilet({ labels }: { labels: boolean }) {
           <Label x={382} y={196} tx={246} ty={204} text="Flange seal" anchor="end" />
           <Label x={330} y={268} tx={228} ty={246} text="Drain" />
           <Label x={18} y={206} tx={126} ty={188} text="Water" />
+          <Badge x={252} y={96} n={1} />
+          <Badge x={258} y={222} n={2} />
+          <Action d="M238 118 l-16 34" hx={219} hy={158} deg={116} />
+          <Action d="M286 196 v-34" hx={286} hy={156} deg={-90} />
+          <Mark x={168} y={228} ok />
         </>
       )}
     </g>
@@ -203,6 +253,11 @@ function ShowerHead({ labels }: { labels: boolean }) {
           <Label x={382} y={128} tx={262} ty={128} text="Thread tape" anchor="end" />
           <Label x={382} y={186} tx={282} ty={176} text="New head" anchor="end" />
           <Label x={96} y={196} tx={150} ty={172} text="Old head" anchor="end" />
+          <Badge x={286} y={112} n={1} />
+          <Badge x={206} y={150} n={2} />
+          <Action d="M300 150 a34 34 0 0 1 -20 30" hx={276} hy={184} deg={140} />
+          <Mark x={138} y={216} ok={false} />
+          <Mark x={292} y={214} ok />
         </>
       )}
     </g>
@@ -240,6 +295,10 @@ function DrywallPatch({ labels }: { labels: boolean }) {
           <Label x={382} y={64} tx={330} ty={86} text="Putty knife" anchor="end" />
           <Label x={382} y={150} tx={232} ty={140} text="Hole" anchor="end" />
           <Label x={330} y={252} tx={262} ty={232} text="Compound" />
+          <Badge x={140} y={84} n={1} />
+          <Badge x={272} y={214} n={2} />
+          <Action d="M292 150 q-34 26 -72 30" hx={214} hy={181} deg={176} />
+          <Mark x={206} y={262} ok />
         </>
       )}
     </g>
@@ -280,6 +339,12 @@ function RecaulkTub({ labels }: { labels: boolean }) {
           <Label x={382} y={96} tx={288} ty={110} text="Smoothing tool" anchor="end" />
           <Label x={250} y={168} tx={196} ty={190} text="New caulk bead" />
           <Label x={382} y={286} tx={336} ty={262} text="Caulk tube" anchor="end" />
+          <Badge x={222} y={132} n={1} />
+          <circle cx="196" cy="200" r="34" className="gv-zoom" />
+          <path d="M182 186 q14 2 16 14 q1 10 12 14" className="gv-bead" />
+          <Action d="M238 176 q-12 18 -26 26" hx={208} hy={205} deg={132} />
+          <Mark x={238} y={238} ok />
+          <Mark x={96} y={196} ok={false} />
         </>
       )}
     </g>
@@ -317,6 +382,9 @@ function SqueakyDoor({ labels }: { labels: boolean }) {
           <Label x={382} y={238} tx={330} ty={216} text="Lubricant" anchor="end" />
           <Label x={18} y={150} tx={96} ty={150} text="Door" />
           <Label x={18} y={262} tx={250} ty={248} text="Hinges" />
+          <Badge x={286} y={96} n={1} />
+          <Badge x={286} y={206} n={2} />
+          <Mark x={356} y={150} ok />
         </>
       )}
     </g>
@@ -359,6 +427,11 @@ function LooseHandle({ labels }: { labels: boolean }) {
           <Label x={196} y={262} tx={196} ty={186} text="Rosette" anchor="middle" />
           <Label x={264} y={110} tx={264} ty={141} text="Spindle" anchor="middle" />
           <Label x={382} y={40} tx={340} ty={70} text="Door" anchor="end" />
+          <Badge x={160} y={108} n={1} />
+          <Badge x={232} y={84} n={2} />
+          <Action d="M222 66 a26 26 0 0 1 18 14" hx={242} hy={84} deg={64} />
+          <Action d="M286 150 h-30" hx={250} hy={150} deg={180} />
+          <Mark x={92} y={196} ok />
         </>
       )}
     </g>
@@ -396,10 +469,15 @@ function GfciOutlet({ labels }: { labels: boolean }) {
       <path d="M338 240 q30 10 24 42" className="gv-pipe" />
       {labels && (
         <>
-          <Label x={382} y={146} tx={242} ty={150} text="Reset button" anchor="end" />
-          <Label x={18} y={146} tx={158} ty={150} text="Test button" />
-          <Label x={18} y={196} tx={192} ty={180} text="Indicator light" />
+          <Label x={392} y={128} tx={244} ty={146} text="RESET" anchor="end" />
+          <Label x={8} y={128} tx={156} ty={146} text="TEST" />
+          <Label x={8} y={196} tx={192} ty={180} text="Light" />
           <Label x={382} y={206} tx={330} ty={222} text="Plug" anchor="end" />
+          <Badge x={104} y={104} n={1} />
+          <Badge x={296} y={104} n={2} />
+          <circle cx="200" cy="150" r="46" className="gv-zoom" style={{ fill: "none" }} />
+          <Action d="M300 150 h-44" hx={250} hy={150} deg={180} />
+          <Mark x={228} y={196} ok />
         </>
       )}
     </g>
@@ -442,11 +520,30 @@ function SmokeAlarm({ labels }: { labels: boolean }) {
           <Label x={382} y={96} tx={244} ty={104} text="LED" anchor="end" />
           <Label x={52} y={268} tx={150} ty={220} text="9V battery" />
           <Label x={382} y={172} tx={356} ty={196} text="Expiry date" anchor="end" />
+          <Badge x={116} y={96} n={1} />
+          <Badge x={252} y={238} n={2} />
+          <Action d="M186 252 v22" hx={186} hy={280} deg={90} />
+          <Mark x={286} y={104} ok />
         </>
       )}
     </g>
   );
 }
+
+
+/** One-line plain caption: what the picture shows, what to look at first. */
+export const GUIDE_CAPTIONS: Record<string, string> = {
+  'fix-a-running-toilet': 'Inside the tank: check the orange flapper seal first — that is where most running toilets leak.',
+  'unclog-a-sink-drain': 'The curved P-trap under the sink is where clogs hide. Plunge first, open the trap last.',
+  'unclog-a-toilet': 'Push the flange plunger down over the drain so it seals, then push and pull.',
+  'replace-a-shower-head': 'Wrap thread tape on the arm, then hand-tighten the new head — no wrench force.',
+  'patch-a-small-hole-in-drywall': 'Mesh patch over the hole, compound spread wide and thin over it.',
+  'recaulk-a-bathtub': 'One smooth new bead in the corner where tub meets tile — zoom shows the seal.',
+  'fix-a-squeaky-door': 'Lift the hinge pin up a little, add lubricant, tap it back down.',
+  'fix-a-loose-door-handle': 'The handle comes apart in this order — the two screws are what you tighten.',
+  'reset-a-gfci-outlet': 'Press RESET (orange) to restore power. TEST is only for checking it works.',
+  'replace-a-smoke-alarm-battery': 'New 9V battery in the compartment, then press the test button and listen.',
+};
 
 const SCENES: Record<string, (props: { labels: boolean }) => React.ReactNode> = {
   'fix-a-running-toilet': RunningToilet,

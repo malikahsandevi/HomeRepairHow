@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Hammer, ShieldAlert } from 'lucide-react';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, guides } from '@/lib/guides';
+import { blogPosts } from '@/lib/blog';
 import { siteConfig } from '@/lib/site-config';
 
 export default function Footer() {
@@ -26,7 +27,7 @@ export default function Footer() {
               HomeRepair<span style={{ color: '#ffa26b' }}>How</span>
             </span>
           </p>
-          <p className="spec mt-3 opacity-70">The DIY repair handbook · {guides.length} guides</p>
+          <p className="spec mt-3 opacity-70">The DIY repair handbook · {guides.length} guides · {blogPosts.length} repair tips</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed opacity-90">
             Step-by-step guides for small home repairs, researched from manufacturer and official
             sources. Every guide starts with safety and tells you plainly when to call a licensed
@@ -59,6 +60,12 @@ export default function Footer() {
               <Link href="/#guide-index" className={`${linkCls} inline-flex items-center gap-2.5 font-semibold`}>
                 <Hammer size={16} className="flex-none opacity-80" aria-hidden />
                 All {guides.length} guides
+              </Link>
+            </li>
+            <li>
+              <Link href="/blog/" className={`${linkCls} inline-flex items-center gap-2.5 font-semibold`}>
+                <Hammer size={16} className="flex-none opacity-80" aria-hidden />
+                Repair Tips blog ({blogPosts.length})
               </Link>
             </li>
           </ul>

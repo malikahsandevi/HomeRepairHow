@@ -2,8 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
+  ArrowDownUp,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  Check,
   BadgeCheck,
   Bath,
   BatteryCharging,
@@ -40,7 +43,7 @@ import { CopyLinkButton, PrintButton } from '@/components/ActionButtons';
 import { SaveGuideButton } from '@/lib/auth';
 import FaqAccordion from '@/components/FaqAccordion';
 import GuideRow, { DifficultyMeter, formatDate } from '@/components/GuideRow';
-import GuideVisual from '@/components/GuideVisual';
+import GuideVisual, { GUIDE_CAPTIONS } from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import ToolsChecklist from '@/components/ToolsChecklist';
 import { categoryIcons } from '@/components/category-icons';
@@ -117,6 +120,20 @@ function stepIcon(heading: string, text: string): LucideIcon {
   if (/again|repeat|wait|dry time|cure/.test(s)) return RotateCcw;
   if (/hand|finger|press|push|pull|lift|turn/.test(s)) return Hand;
   return Wrench;
+}
+
+
+/** Motion cue badge on the step tile: shows the ACTION, not just an icon. */
+function actionCue(heading: string, text: string): { Icon: LucideIcon; label: string } {
+  const s = `${heading} ${text}`.toLowerCase();
+  if (/tighten|screw|bolt/.test(s)) return { Icon: RotateCcw, label: 'Tighten' };
+  if (/turn|twist|rotate/.test(s)) return { Icon: RotateCcw, label: 'Turn' };
+  if (/push|press|plunge/.test(s)) return { Icon: ArrowDownUp, label: 'Push / pull' };
+  if (/lift|raise|pull up/.test(s)) return { Icon: ArrowUp, label: 'Lift' };
+  if (/watch|look|check|inspect|test|listen|find/.test(s)) return { Icon: Eye, label: 'Look' };
+  if (/wait|dry|cure|again|repeat/.test(s)) return { Icon: Clock, label: 'Wait' };
+  if (/clean|wipe|smooth|spread|scrape/.test(s)) return { Icon: Hand, label: 'By hand' };
+  return { Icon: Check, label: 'Do it' };
 }
 
 const SAFETY_GLANCE: Record<string, string> = {
@@ -273,8 +290,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </div>
           <figure className="no-print dotgrid m-0 overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-paper2 px-3 pt-3" style={{ boxShadow: 'var(--hard-shadow-sm)' }}>
             <GuideVisual slug={guide.slug} />
-            <figcaption className="spec border-t border-dashed border-linestrong px-2 py-2.5 text-muted">
-              Fig. {String(index + 1).padStart(2, '0')} — Know the parts before you start
+            <figcaption className="border-t border-dashed border-linestrong px-2 py-2.5 text-sm leading-snug font-medium text-ink2">
+              <span className="spec mr-2 text-accentdark">Fig. {String(index + 1).padStart(2, '0')}</span>
+              {GUIDE_CAPTIONS[guide.slug] ?? 'Know the parts before you start.'}
             </figcaption>
           </figure>
         </div>
@@ -479,11 +497,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                     </span>
                     <div className="panel-soft min-w-0 flex-1 p-4 sm:p-5">
                       <div className="flex items-start gap-3.5">
-                        <span
-                          aria-hidden
-                          className="flex h-11 w-11 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark"
-                        >
-                          <StepIcon size={20} />
+                        <span className="flex flex-none flex-col items-center gap-1">
+                          <span
+                            aria-hidden
+                            className="relative flex h-11 w-11 items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark"
+                          >
+                            <StepIcon size={20} />
+                            <span className="absolute -right-2 -bottom-2 flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-ink bg-accent" style={{ color: 'var(--on-accent)' }}>
+                              {(() => { const Cue = actionCue(step.heading, step.text).Icon; return <Cue size={11} strokeWidth={3} />; })()}
+                            </span>
+                          </span>
+                          <span className="spec text-[0.58rem] text-accentdark">{actionCue(step.heading, step.text).label}</span>
                         </span>
                         <div className="min-w-0">
                           <h3 className="font-display text-xl leading-snug font-semibold text-ink">

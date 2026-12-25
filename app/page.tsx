@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import GuideFinder from '@/components/GuideFinder';
+import { BlogCard } from '@/components/BlogFinder';
+import { blogPosts } from '@/lib/blog';
 import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
@@ -296,6 +298,30 @@ export default function HomePage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+
+      {/* Latest repair tips */}
+      <section className="wrap mt-14" aria-label="Latest repair tips">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="spec text-accentdark">Short reads, big visuals</p>
+            <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Latest repair tips</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              {blogPosts.length} quick tips with diagrams — what to look at first, what to do,
+              and when to call a pro. Compiled and verified against manufacturer and official
+              sources.
+            </p>
+          </div>
+          <Link href="/blog/" className="btn-primary">
+            All {blogPosts.length} repair tips <ArrowRight size={16} aria-hidden />
+          </Link>
+        </div>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[blogPosts[0], blogPosts[8], blogPosts[28]].filter(Boolean).map((post) => (
+            <BlogCard key={post.slug} post={post} index={blogPosts.indexOf(post)} />
+          ))}
         </div>
       </section>
 

@@ -28,6 +28,13 @@ server, no database, no accounts, no comments, no login, no newsletter.
   replace shower head), Walls and Drywall (patch drywall, recaulk bathtub),
   Doors and Hardware (squeaky door, loose door handle), Electrical (reset
   GFCI outlet, smoke alarm battery)
+- **Repair Tips blog (`/blog/`)** — 32 short visual posts (Plumbing 8,
+  Walls & Paint 8, Doors & Hardware 6, Electrical & Safety 6, Home Care 4)
+  with search + category filter, labeled diagrams with numbered callouts
+  and action arrows, quick answer, numbered tip cards, do/don't checklist,
+  call-a-pro box, 2 official/manufacturer sources each, related guide +
+  related tips. Data: `lib/blog.ts` + `lib/blog-posts-a.ts` /
+  `lib/blog-posts-b.ts`; visuals: `components/TipVisual.tsx`
 - **4 category pages** — only categories with at least 2 guides (no Outdoor
   category in v1)
 - **About, Editorial Policy, Contact, Privacy Policy, Terms of Use,

@@ -46,6 +46,7 @@ export default function Header() {
       label: SHORT_LABELS[c.slug] ?? c.name,
       active: pathname === `/category/${c.slug}/`,
     })),
+    { href: '/blog/', label: 'Repair Tips', active: pathname.startsWith('/blog') },
     { href: '/about/', label: 'About', active: pathname === '/about/' },
     { href: '/contact/', label: 'Contact', active: pathname === '/contact/' },
   ];
@@ -142,6 +143,9 @@ export default function Header() {
             <div className="mt-3 flex flex-wrap gap-2.5 border-t border-dashed border-linestrong pt-4">
               <Link href="/#guide-index" onClick={() => setOpen(false)} className="btn-primary">
                 All guides
+              </Link>
+              <Link href="/blog/" onClick={() => setOpen(false)} className="btn-ghost">
+                Repair Tips
               </Link>
               <Link href="/about/" onClick={() => setOpen(false)} className="btn-ghost">
                 About
