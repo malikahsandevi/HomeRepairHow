@@ -211,6 +211,59 @@ PAA box was visible in the evidence):
   diagram aria-labels; fonts display=swap; loader/ads cause no
   layout shift.
 
+## Google Trends check (Dec 25, 2026)
+
+**Access limitation, stated plainly:** Google Trends Explore
+(trends.google.com, United States, past 12 months, web search) returned
+HTTP 429 to automated reading on 2026-12-25, so the planned comparison
+batches could not be read directly and **no relative-interest rankings
+or rising-query lists were observed**. Nothing below invents a Trends
+index value. Trends is a normalized 0–100 relative-interest index, not
+search volume, and it still needs a manual check in the owner's Chrome
+(or Keyword Planner) before any priority is re-ranked on numbers.
+
+Batches prepared for that manual check (5 terms each, US, 12 months):
+
+1. running toilet · unclog sink · unclog toilet · shower head
+   replacement · drywall patch
+2. caulk bathtub · squeaky door · loose door handle · GFCI reset ·
+   smoke alarm battery
+3. slow draining shower · mold in bathroom caulk · sticking window ·
+   window screen repair · drain water heater
+4. find water leak · dishwasher not draining · clean gutters ·
+   toilet won't flush · faucet cartridge
+
+Seasonality that could be verified from published sources (not direct
+Trends reads — treat as timing guidance only):
+
+- **Smoke alarm battery:** fire-safety campaigns tie battery changes to
+  the March and November clock changes ("change your clocks, change
+  your batteries"), so expect interest bumps around daylight-saving
+  weekends. Refresh/promote the guide and chirping post before March.
+- **Gutter cleaning:** multiple US keyword-data analyses put the peak
+  in October–November (leaf fall), a second high period late spring to
+  summer, and the low in December–February. A gutters guide should be
+  live well before fall, not published into the peak.
+- **Drains:** published Trends analysis of drain terms shows summer
+  peaks (August) with decline through fall/winter, and "shower drain"
+  the strongest drain term — supports building the slow-draining-shower
+  guide ahead of summer.
+- **Caulk/sealant:** published Trends analysis shows late-summer
+  (August) peaks for caulk terms, consistent with pre-winter sealing.
+  The recaulk guide and mold-in-caulk candidate fit a late-summer push.
+- **Steady, low-seasonality problems** (running toilet, unclogging,
+  squeaky door, GFCI, drywall): no verified seasonal pattern found;
+  treat as year-round fix-now demand.
+
+**Priority order: unchanged.** Without observed Trends rankings, the
+SERP-based Tier 1 order stands (slow draining shower → mold in
+bathroom caulk → sticking window → window screen → drain water heater
+→ find water leak, with dishwasher/gutters/toilet-won't-flush/faucet
+cartridge next). The only change is timing: schedule the shower-drain
+and caulk-cluster guides before summer, gutters before fall, and
+smoke-alarm content refreshes before the March/November clock changes.
+No breakout/rising query could be verified in this check.
+
 ## Still needed for ranking
 
 1. Search Console property + sitemap submission (owner's Chrome).
