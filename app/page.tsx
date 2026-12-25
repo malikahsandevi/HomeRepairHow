@@ -8,6 +8,7 @@ import {
   ListChecks,
   PhoneCall,
   ShieldAlert,
+  Wrench,
 } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import GuideFinder from '@/components/GuideFinder';
@@ -16,9 +17,10 @@ import { blogPosts } from '@/lib/blog';
 import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
-import { DifficultyMeter, formatDate, formatDateShort } from '@/components/GuideRow';
+import { formatDate, formatDateShort } from '@/components/GuideRow';
 import { toIndexItem } from '@/lib/index-items';
 import { activeCategories, getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
+import { getGuideDepth } from '@/lib/guide-depth';
 import { siteConfig } from '@/lib/site-config';
 import { socialCards } from '@/lib/seo';
 
@@ -39,6 +41,7 @@ export default function HomePage() {
   const categories = activeCategories();
   const featured = getGuide('fix-a-running-toilet')!;
   const featuredItem = toIndexItem(featured.slug);
+  const featuredDepth = getGuideDepth(featured.slug);
   const latestReview = guides.map((g) => g.updated).sort().at(-1)!;
 
   return (
@@ -156,27 +159,86 @@ export default function HomePage() {
       {/* Featured guide spread */}
       <section className="wrap mt-14" aria-label="Featured guide">
         <div className="panel grid overflow-hidden lg:grid-cols-2">
-          <div className="p-6 sm:p-8">
+          <div className="flex flex-col p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
               <span className="stamp text-accentdark">Featured guide</span>
               <span className="spec text-muted">
                 No. {String(featuredItem.index + 1).padStart(2, '0')} · {featuredItem.categoryName}
               </span>
+              <span className="stamp text-green">
+                <BookOpenCheck size={13} aria-hidden /> Source-verified
+              </span>
             </div>
-            <h2 className="mt-4 font-display text-3xl leading-tight font-semibold text-ink sm:text-4xl">
+            <h2 className="mt-4 font-display text-3xl leading-tight font-semibold tracking-tight text-ink sm:text-4xl">
               {featured.title}
             </h2>
             <p className="mt-3 leading-relaxed text-ink2">{featured.shortAnswer}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
-              <span>{featured.time}</span>
-              <DifficultyMeter difficulty={featured.difficulty} />
-              <span className="inline-flex items-center gap-1.5">
+
+            {/* At a glance */}
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-linestrong">
+              {[
+                ['Time', featured.time],
+                ['Difficulty', featured.difficulty],
+                ['Tools to gather', `${featured.tools.length} items`],
+                ['Safety first', 'Water shutoff first'],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-card px-4 py-3">
+                  <dt className="spec text-muted">{label}</dt>
+                  <dd className="mt-0.5 font-display text-base font-semibold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Mini diagnosis */}
+            {featuredDepth && (
+              <div className="mt-6">
+                <p className="spec text-muted">Which cause is yours?</p>
+                <ul className="mt-2 divide-y divide-dashed divide-line">
+                  {featuredDepth.diagnosis.slice(0, 3).map((row) => (
+                    <li key={row.symptom}>
+                      <Link
+                        href={`/guides/${featured.slug}/#step-${row.step}`}
+                        className="group flex items-center justify-between gap-3 py-2.5 no-underline"
+                      >
+                        <span className="min-w-0 text-sm text-ink2">
+                          <span className="font-medium text-ink group-hover:text-accentdark">{row.symptom}</span>
+                          <span className="text-muted"> — {row.cause}</span>
+                        </span>
+                        <span className="spec flex-none rounded-full border border-linestrong bg-paper2 px-2 py-0.5 text-accentdark">
+                          Step {row.step}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Tools preview */}
+            <div className="mt-5">
+              <p className="spec flex items-center gap-1.5 text-muted">
+                <Wrench size={13} aria-hidden /> In the toolbox
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {featured.tools.map((tool) => (
+                  <li
+                    key={tool}
+                    className="rounded-full border border-linestrong bg-paper2 px-2.5 py-1 text-xs font-medium text-ink2"
+                  >
+                    {tool.split(' (')[0].split(',')[0]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-7">
+              <Link href={`/guides/${featured.slug}/`} className="btn-primary">
+                Read the full guide <ArrowRight size={17} aria-hidden />
+              </Link>
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted">
                 <CalendarCheck size={15} aria-hidden /> Reviewed {formatDate(featured.updated)}
               </span>
             </div>
-            <Link href={`/guides/${featured.slug}/`} className="btn-primary mt-6">
-              Read the full guide <ArrowRight size={17} aria-hidden />
-            </Link>
           </div>
           <div className="border-t border-dashed border-linestrong bg-paper2 p-6 sm:p-8 lg:border-t-0 lg:border-l">
             <figure className="dotgrid m-0 overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-card px-3 pt-3">
@@ -264,61 +326,109 @@ export default function HomePage() {
         <AdSlot unit="box" />
       </div>
 
-      {/* Chapters ledger */}
+      {/* Chapters — balanced cards, no empty panel space */}
       <section className="wrap mt-14" aria-label="Guide chapters">
-        <p className="spec text-accentdark">Chapters</p>
-        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
-          Browse guides by chapter
-        </h2>
-        <div className="panel mt-6 divide-y divide-dashed divide-linestrong overflow-hidden">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="spec text-accentdark">Chapters</p>
+            <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+              Browse guides by chapter
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Four chapters, every guide in the same safety-first order — pick the part of the
+              house that is broken and start there.
+            </p>
+          </div>
+          <p className="spec rounded-[5px] border-[1.5px] border-ink bg-accentsoft px-3 py-2 text-accentdark">
+            {guides.length} guides · {blogPosts.length} repair tips
+          </p>
+        </div>
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {categories.map((c, i) => {
             const Icon = categoryIcons[c.slug];
             const list = guidesInCategory(c.slug);
+            const tipCategory = {
+              plumbing: 'Plumbing',
+              'walls-and-drywall': 'Walls & Paint',
+              'doors-and-hardware': 'Doors & Hardware',
+              electrical: 'Electrical & Safety',
+            }[c.slug];
+            const tipCount = blogPosts.filter((p) => p.category === tipCategory).length;
             return (
-              <div key={c.slug} className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
-                <div>
-                  <p className="spec flex items-center gap-2 text-muted">
-                    <Icon size={15} className="text-green" aria-hidden />
-                    Chapter {String(i + 1).padStart(2, '0')} · {list.length} guides
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-ink">
-                    <Link href={`/category/${c.slug}/`} className="no-underline hover:text-accentdark">
-                      {c.name}
-                    </Link>
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
-                  <Link
-                    href={`/category/${c.slug}/`}
-                    aria-label={`${c.name} guides`}
-                    className="dotgrid mt-4 block overflow-hidden rounded-[5px] border-[1.5px] border-ink bg-paper2"
-                  >
-                    <GuideVisual slug={list[0].slug} variant="thumb" decorative />
-                  </Link>
+              <article key={c.slug} className="panel flex h-full flex-col overflow-hidden">
+                <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-6 sm:pb-0">
+                  <div>
+                    <p className="spec flex items-center gap-2 text-muted">
+                      <Icon size={15} className="text-green" aria-hidden />
+                      Chapter {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h3 className="mt-2 font-display text-2xl font-semibold text-ink">
+                      <Link href={`/category/${c.slug}/`} className="no-underline hover:text-accentdark">
+                        {c.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{c.description}</p>
+                  </div>
+                  <span className="spec flex-none rounded-[5px] border-[1.5px] border-ink bg-paper2 px-2.5 py-1.5 text-center text-ink">
+                    {list.length} guides
+                  </span>
                 </div>
-                <ul className="divide-y divide-dashed divide-line self-start">
+
+                {/* Diagram strip — one thumb per guide, fills the card width */}
+                <div className="flex gap-2 px-5 pt-4 sm:px-6" aria-hidden>
                   {list.map((g) => (
-                    <li key={g.slug}>
+                    <span
+                      key={g.slug}
+                      className="dotgrid block min-w-0 flex-1 overflow-hidden rounded-[5px] border-[1.5px] border-ink bg-paper2"
+                    >
+                      <GuideVisual slug={g.slug} variant="thumb" decorative />
+                    </span>
+                  ))}
+                </div>
+
+                <ul className="mt-2 flex flex-1 flex-col px-5 sm:px-6">
+                  {list.map((g) => (
+                    <li key={g.slug} className="flex flex-1 border-b border-dashed border-line last:border-b-0">
                       <Link
                         href={`/guides/${g.slug}/`}
-                        className="group flex items-center justify-between gap-4 py-3 no-underline"
+                        className="group flex w-full items-center gap-3.5 py-3 no-underline"
                       >
-                        <span className="font-medium text-ink group-hover:text-accentdark">
-                          {g.title}
+                        <span className="dotgrid hidden w-16 flex-none overflow-hidden rounded-[4px] border border-linestrong bg-paper2 min-[420px]:block">
+                          <GuideVisual slug={g.slug} variant="thumb" decorative />
                         </span>
-                        <span className="flex flex-none items-center gap-3 text-xs font-medium whitespace-nowrap text-muted">
-                          <span className="hidden sm:inline">{g.time}</span>
-                          <ArrowRight size={16} className="row-arrow" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-medium text-ink group-hover:text-accentdark">
+                            {g.title}
+                          </span>
+                          <span className="mt-0.5 block text-xs font-medium text-muted">
+                            {g.time} · {g.difficulty}
+                          </span>
                         </span>
+                        <ArrowRight size={16} className="row-arrow flex-none" aria-hidden />
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-[1.5px] border-dashed border-linestrong bg-paper2 px-5 py-3.5 sm:px-6">
+                  <Link
+                    href={`/category/${c.slug}/`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
+                  >
+                    Open chapter <ArrowRight size={15} aria-hidden />
+                  </Link>
+                  <Link
+                    href="/blog/"
+                    className="spec text-muted no-underline hover:text-accentdark"
+                  >
+                    + {tipCount} {tipCategory} repair tips
+                  </Link>
+                </div>
+              </article>
             );
           })}
         </div>
       </section>
-
 
       {/* Latest repair tips */}
       <section className="wrap mt-14" aria-label="Latest repair tips">

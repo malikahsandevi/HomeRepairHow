@@ -78,7 +78,7 @@ export function VisualReveal() {
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -4% 0px' },
+      { threshold: 0.01, rootMargin: '0px 0px 600px 0px' },
     );
     for (const visual of visuals) {
       const rect = visual.getBoundingClientRect();
