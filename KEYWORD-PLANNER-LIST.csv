@@ -1,0 +1,72 @@
+No,Category,Topic,Keyword to check in Keyword Planner,Monthly volume (US),CPC (USD),Safety level (Green/Yellow/Red),Status on site,Notes
+1,Plumbing,How to fix a running toilet,how to fix a running toilet,,,Green,Already live as guide,
+2,Plumbing,How to fix a toilet that won't flush,toilet won't flush how to fix,,,Green,Partly covered by unclog toilet guide,
+3,Plumbing,How to unclog a bathroom sink,how to unclog bathroom sink,,,Green,Already live as guide (unclog sink drain),
+4,Plumbing,How to unclog a kitchen sink,how to unclog kitchen sink,,,Green,Not yet,
+5,Plumbing,How to fix a slow draining shower,how to fix slow draining shower,,,Green,Not yet,
+6,Plumbing,How to fix a dripping faucet,how to fix dripping faucet,,,Green,Not yet,
+7,Plumbing,How to replace a faucet cartridge,how to replace faucet cartridge,,,Yellow,Not yet,Shut off water first
+8,Plumbing,How to fix low water pressure in a shower,low water pressure shower fix,,,Yellow,Not yet,Check main valve safely
+9,Plumbing,How to stop a water heater from making noise,water heater making noise how to stop,,,Yellow,Not yet,Gas or electric heater: call pro if unsure
+10,Plumbing,How to drain a water heater,how to drain water heater,,,Yellow,Not yet,Hot water and power off first
+11,Plumbing,How to fix a leaking showerhead,leaking shower head fix,,,Green,Partly covered by replace shower head guide,
+12,Plumbing,How to replace a toilet seat,how to replace toilet seat,,,Green,Not yet,
+13,Plumbing,How to caulk a bathtub,how to caulk bathtub,,,Green,Already live as guide (recaulk bathtub),
+14,Plumbing,How to fix mold in bathroom caulk,how to remove mold from bathroom caulk,,,Green,Not yet,Use ventilation and gloves
+15,Plumbing,How to stop a pipe from freezing,how to stop pipes from freezing,,,Yellow,Not yet,Prevention only
+16,Plumbing,How to find a water leak in your house,how to find water leak in house,,,Yellow,Not yet,Call pro for hidden leaks
+17,Plumbing,How to shut off water to your house in an emergency,how to shut off water to house,,,Yellow,Not yet,Main valve location varies
+18,Walls and Drywall,How to patch a small hole in drywall,how to patch small hole in drywall,,,Green,Already live as guide,
+19,Walls and Drywall,How to fix a crack in drywall,how to fix crack in drywall,,,Green,Not yet,
+20,Walls and Drywall,How to patch a nail hole,how to patch nail holes in wall,,,Green,Not yet,
+21,Walls and Drywall,How to fix a dented wall corner,how to fix dented drywall corner,,,Green,Not yet,
+22,Walls and Drywall,How to repaint a wall without lap marks,how to paint wall without lap marks,,,Green,Not yet,
+23,Walls and Drywall,How to remove wallpaper,how to remove wallpaper,,,Green,Not yet,
+24,Walls and Drywall,How to fix peeling paint,how to fix peeling paint,,,Green,Not yet,
+25,Walls and Drywall,How to hang a heavy picture frame safely,how to hang heavy picture frame,,,Green,Not yet,
+26,Walls and Drywall,How to find a wall stud,how to find wall stud,,,Green,Not yet,
+27,Walls and Drywall,How to fix a loose baseboard,how to fix loose baseboard,,,Green,Not yet,
+28,Walls and Drywall,How to fix a squeaky stair (on the outside),how to fix squeaky stairs,,,Yellow,Not yet,Stair safety warning needed
+29,Doors and Hardware,How to fix a squeaky door hinge,how to fix squeaky door hinge,,,Green,Already live as guide (squeaky door),
+30,Doors and Hardware,How to fix a door that doesn't latch,door won't latch how to fix,,,Green,Not yet,
+31,Doors and Hardware,How to fix a sticking window,how to fix sticking window,,,Green,Not yet,
+32,Doors and Hardware,How to fix a drafty window (weatherstripping),how to weatherstrip window,,,Green,Not yet,
+33,Doors and Hardware,How to replace a door knob,how to replace door knob,,,Green,Not yet,
+34,Doors and Hardware,How to rekey a lock (basic),how to rekey a lock,,,Yellow,Not yet,Security topic: check carefully
+35,Doors and Hardware,How to fix a sagging screen door,how to fix sagging screen door,,,Green,Not yet,
+36,Doors and Hardware,How to fix a window screen,how to fix window screen,,,Green,Not yet,
+37,Doors and Hardware,How to replace a door stop,how to replace door stop molding,,,Green,Not yet,
+38,Floors,How to fix a squeaky floor (from the top),how to fix squeaky floor,,,Green,Not yet,
+39,Floors,How to fix a scratched hardwood floor,how to fix scratched hardwood floor,,,Green,Not yet,
+40,Floors,How to fix a chipped tile,how to fix chipped floor tile,,,Green,Not yet,
+41,Floors,How to regrout a tile floor,how to regrout tile floor,,,Green,Not yet,
+42,Floors,How to fix a loose floor tile,how to fix loose floor tile,,,Green,Not yet,
+43,Floors,How to remove a stain from carpet,how to remove stain from carpet,,,Green,Not yet,
+44,Floors,How to fix a carpet seam,how to fix carpet seam,,,Green,Not yet,
+45,Appliances,How to clean a dryer vent,how to clean dryer vent,,,Yellow,Not yet,Fire risk: safety warning needed
+46,Appliances,How to clean a refrigerator coil,how to clean refrigerator coils,,,Green,Not yet,Unplug first
+47,Appliances,How to fix a dishwasher that doesn't drain,dishwasher not draining fix,,,Yellow,Not yet,Unplug and shut water first
+48,Appliances,How to clean a range hood filter,how to clean range hood filter,,,Green,Not yet,
+49,Appliances,How to fix a washing machine that won't drain,washing machine won't drain fix,,,Yellow,Not yet,Unplug first
+50,Appliances,How to clean a garbage disposal,how to clean garbage disposal,,,Yellow,Not yet,Never put hand inside with power on
+51,Electrical and Safety,How to reset a GFCI outlet,how to reset GFCI outlet,,,Yellow,Already live as guide,
+52,Electrical and Safety,How to replace a smoke alarm battery,how to replace smoke alarm battery,,,Green,Already live as guide,
+53,Electrical and Safety,How to change a light switch cover,how to change light switch cover,,,Red,Not yet,Recognize only: call pro if wiring visible
+54,Electrical and Safety,How to replace a light bulb in a fixture that is hard to reach,how to change light bulb high ceiling,,,Yellow,Not yet,Ladder safety
+55,Outdoor and Seasonal,How to clean gutters safely,how to clean gutters,,,Yellow,Not yet,Ladder safety warning needed
+56,Outdoor and Seasonal,How to winterize an outdoor faucet,how to winterize outdoor faucet,,,Green,Not yet,
+57,Outdoor and Seasonal,How to unclog a downspout,how to unclog downspout,,,Yellow,Not yet,Ladder safety
+58,Outdoor and Seasonal,How to clean a patio or deck,how to clean patio deck,,,Green,Not yet,
+59,Outdoor and Seasonal,How to seal a driveway crack,how to seal driveway crack,,,Green,Not yet,
+60,Outdoor and Seasonal,How to prepare a home for winter,home winter preparation checklist,,,Green,Not yet,Checklist format
+61,Outdoor and Seasonal,How to prepare a home for summer heat,home summer heat preparation,,,Green,Not yet,Checklist format
+62,Outdoor and Seasonal,How to fix a leaking garden hose,how to fix leaking garden hose,,,Green,Not yet,
+63,Heating and Cooling,How to change an air filter,how to change air filter,,,Green,Not yet,
+64,Heating and Cooling,How to clean a bathroom exhaust fan,how to clean bathroom exhaust fan,,,Green,Not yet,Unplug first
+65,Heating and Cooling,How to find a draft in a home,how to find drafts in house,,,Green,Not yet,
+66,Heating and Cooling,How to bleed a radiator,how to bleed radiator,,,Yellow,Not yet,Only if home has radiators
+67,Heating and Cooling,How to reduce a home's heating cost with simple steps,how to reduce heating cost,,,Green,Not yet,
+68,Safety and Prevention,How to test a smoke alarm,how to test smoke alarm,,,Green,Not yet,
+69,Safety and Prevention,How to test a carbon monoxide detector,how to test carbon monoxide detector,,,Green,Not yet,
+70,Safety and Prevention,How to prepare a home fire extinguisher,how to check fire extinguisher,,,Green,Not yet,
+71,Safety and Prevention,How to store paint and chemicals safely,how to store paint chemicals safely,,,Green,Not yet,
