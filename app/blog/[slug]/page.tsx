@@ -221,6 +221,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <p className="mt-1.5 text-[1.05rem] leading-relaxed text-ink2">{post.quickAnswer}</p>
               </div>
             </div>
+            {guide && (
+              <p className="mt-4 border-l-4 border-l-green bg-greensoft px-4 py-3 text-sm leading-relaxed text-ink2">
+                This short tip explains the symptom. For the full step-by-step fix, read{' '}
+                <Link
+                  href={`/guides/${guide.slug}/`}
+                  className="font-semibold text-accentdark underline underline-offset-2"
+                >
+                  {guide.title.toLowerCase()}
+                </Link>{' '}
+                in the handbook.
+              </p>
+            )}
           </section>
 
           <AdSlot unit="leaderboard" />

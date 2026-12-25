@@ -10,6 +10,22 @@ step-by-step answer exists) checked 2026-12-25. Treat tiers as entry
 difficulty, not traffic promises. When Keyword Planner access exists,
 re-rank with real volume/CPC before building.
 
+## Strategy: depth over volume (owner, 2026-12-25)
+
+A new site has low Google trust, and many generic posts make ranking
+harder, not easier. So: **small and deep beats bulk.**
+
+- Deepen the existing 10 guides first (diagnosis tables, decision
+  flowcharts, before-you-start identification, source-backed FAQs)
+  before adding any new page. Done 2026-12-25 depth round.
+- New guides only from the Tier 1 priorities below, **one cluster at a
+  time** (e.g. bathroom plumbing), each built to full guide depth with
+  internal links from its cluster neighbours — never bulk-published.
+- Blog posts stay symptom/question companions that link their guide
+  early; they are not a volume play.
+- No page ships thin: every guide carries safety, diagnosis, decision
+  point, steps, stop conditions, mistakes, ≥2 sources, and FAQs.
+
 ## How to use this map
 
 - One primary keyword per page. No two pages target the same primary.

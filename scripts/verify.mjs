@@ -20,7 +20,7 @@ import { join, relative } from 'node:path';
 const OUT = new URL('../out', import.meta.url).pathname;
 const SITE_URL = 'https://homerepairhow.web.app';
 const SECTION_ORDER = [
-  'title', 'safety', 'short-answer', 'tools', 'time-difficulty', 'steps',
+  'title', 'safety', 'short-answer', 'diagnosis', 'tools', 'time-difficulty', 'steps',
   'call-professional', 'common-mistakes', 'sources', 'faq',
 ];
 
@@ -153,6 +153,15 @@ for (const [route, file] of routes) {
     guideSources.set(route, sourceLinks);
     if (!/Last reviewed:/.test(html)) fail(`${route}: missing last-reviewed date`);
     if (!/Safety first/.test(html)) fail(`${route}: missing safety box`);
+    // depth layer: diagnosis table + decision flowchart on every guide
+    if (!/Which cause is yours\?/.test(html)) fail(`${route}: missing diagnosis section`);
+    if (!/Decision point/.test(html)) fail(`${route}: missing decision flowchart`);
+    if (!/Before you start:/.test(html)) fail(`${route}: missing before-you-start panel`);
+    const stepLinks = [...html.matchAll(/href="#step-(\d+)"/g)].map((m) => Number(m[1]));
+    if (stepLinks.length < 3) fail(`${route}: only ${stepLinks.length} diagnosis step links`);
+    for (const n of stepLinks) {
+      if (!html.includes(`id="step-${n}"`)) fail(`${route}: diagnosis links missing step ${n}`);
+    }
   }
   // blog post checks
   if (route.startsWith('/blog/') && route !== '/blog/') {

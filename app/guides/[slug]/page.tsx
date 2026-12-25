@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
+  ArrowDown,
   ArrowDownUp,
   ArrowLeft,
   ArrowRight,
@@ -12,6 +13,7 @@ import {
   BatteryCharging,
   BookOpenCheck,
   CalendarCheck,
+  Camera,
   ChevronRight,
   CircleX,
   Clock,
@@ -47,6 +49,7 @@ import JsonLd from '@/components/JsonLd';
 import ToolsChecklist from '@/components/ToolsChecklist';
 import { categoryIcons } from '@/components/category-icons';
 import { getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
+import { getGuideDepth } from '@/lib/guide-depth';
 import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
 import { socialCards } from '@/lib/seo';
@@ -75,6 +78,7 @@ export async function generateMetadata({
 const TOC = [
   ['safety', 'Safety first'],
   ['short-answer', 'The short answer'],
+  ['diagnosis', 'Which cause is yours?'],
   ['tools', 'Tools and materials'],
   ['time-difficulty', 'Time and difficulty'],
   ['steps', 'Step by step'],
@@ -147,6 +151,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const index = guides.findIndex((g) => g.slug === guide.slug);
   const prev = guides[index - 1];
   const next = guides[index + 1];
+  const depth = getGuideDepth(guide.slug);
+  const allFaqs = [...guide.faqs, ...(depth?.faqs ?? [])];
   const relatedTips = blogPosts.filter((p) => p.relatedGuide === guide.slug).slice(0, 3);
   const related = [
     ...guidesInCategory(guide.category).filter((g) => g.slug !== guide.slug),
@@ -157,7 +163,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     guide.shortAnswer,
     ...guide.safety,
     ...guide.steps.map((s) => `${s.heading} ${s.text}`),
-    ...guide.faqs.map((f) => `${f.question} ${f.answer}`),
+    ...(depth?.diagnosis.map((d) => `${d.symptom} ${d.cause} ${d.check}`) ?? []),
+    ...allFaqs.map((f) => `${f.question} ${f.answer}`),
   ]
     .join(' ')
     .split(/\s+/)
@@ -224,7 +231,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         data={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          mainEntity: guide.faqs.map((f) => ({
+          mainEntity: allFaqs.map((f) => ({
             '@type': 'Question',
             name: f.question,
             acceptedAnswer: { '@type': 'Answer', text: f.answer },
@@ -444,10 +451,110 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
           </section>
 
+          {/* 3b. Diagnosis — which cause is yours? */}
+          {depth && (
+            <section data-section="diagnosis" id="diagnosis" className="mt-10 scroll-mt-24">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <SectionTitle n="02">Which cause is yours?</SectionTitle>
+                <span className="spec inline-flex items-center gap-1.5 text-muted">
+                  <Search size={14} aria-hidden /> Match the symptom, run the quick check
+                </span>
+              </div>
+              <div className="panel mt-4 overflow-hidden">
+                <div className="hidden grid-cols-[1.1fr_1fr_1.2fr_auto] gap-4 border-b-[1.5px] border-ink bg-paper2 px-5 py-3 md:grid">
+                  <span className="spec text-muted">Symptom</span>
+                  <span className="spec text-muted">Likely cause</span>
+                  <span className="spec text-muted">Quick check</span>
+                  <span className="spec text-muted">Fix</span>
+                </div>
+                <ul className="divide-y divide-dashed divide-line">
+                  {depth.diagnosis.map((row) => (
+                    <li
+                      key={row.symptom}
+                      className="grid gap-2 px-5 py-4 md:grid-cols-[1.1fr_1fr_1.2fr_auto] md:items-center md:gap-4"
+                    >
+                      <span className="min-w-0 font-semibold break-words text-ink">{row.symptom}</span>
+                      <span className="min-w-0 break-words text-ink2">
+                        <span className="spec mr-2 text-muted md:hidden">Cause</span>
+                        {row.cause}
+                      </span>
+                      <span className="min-w-0 break-words text-ink2">
+                        <span className="spec mr-2 text-muted md:hidden">Check</span>
+                        {row.check}
+                      </span>
+                      <a
+                        href={`#step-${row.step}`}
+                        className="inline-flex w-fit items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-accent px-3 py-1 font-mono text-xs font-bold whitespace-nowrap no-underline transition-transform hover:-translate-y-0.5"
+                        style={{ color: 'var(--on-accent)' }}
+                      >
+                        Step {row.step} <ArrowDown size={13} strokeWidth={3} aria-hidden />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Decision point flowchart */}
+              <div className="panel-soft dotgrid mt-4 p-5 sm:p-6">
+                <p className="spec text-accentdark">Decision point</p>
+                <div className="mx-auto mt-3 w-fit max-w-full rounded-[6px] border-2 border-ink bg-card px-5 py-3 text-center font-display text-lg leading-snug font-semibold text-ink" style={{ boxShadow: 'var(--hard-shadow-sm)' }}>
+                  {depth.decision.question}
+                </div>
+                <div className={`mt-2 grid gap-4 ${depth.decision.branches.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+                  {depth.decision.branches.map((branch) => (
+                    <div key={branch.condition} className="flex flex-col items-center">
+                      <span aria-hidden className="flex flex-col items-center text-accentdark">
+                        <span className="h-5 border-l-2 border-dashed border-linestrong" />
+                        <ArrowDown size={16} strokeWidth={3} className="-mt-1" />
+                      </span>
+                      <div
+                        className={`w-full flex-1 rounded-[6px] border-2 p-4 ${
+                          branch.kind === 'pro'
+                            ? 'border-danger bg-dangersoft'
+                            : 'border-green bg-greensoft'
+                        }`}
+                      >
+                        <p className={`spec flex items-center gap-1.5 ${branch.kind === 'pro' ? 'text-danger' : 'text-green'}`}>
+                          {branch.kind === 'pro' ? (
+                            <><PhoneCall size={14} aria-hidden /> Call a pro</>
+                          ) : (
+                            <><Check size={14} strokeWidth={3} aria-hidden /> Do it yourself</>
+                          )}
+                        </p>
+                        <p className="mt-2 font-semibold text-ink">{branch.condition}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-ink2">{branch.action}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Before you start — identify your exact part */}
+              <div className="panel-soft mt-4 flex gap-4 border-l-4 border-l-accent p-5 sm:p-6">
+                <span className="hidden h-11 w-11 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark sm:flex">
+                  <Camera size={20} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-display text-xl font-semibold text-ink">
+                    Before you start: {depth.beforeYouStart.title}
+                  </h3>
+                  <ul className="mt-2.5 space-y-2 leading-relaxed text-ink2">
+                    {depth.beforeYouStart.points.map((point) => (
+                      <li key={point} className="flex gap-2.5">
+                        <Check size={17} strokeWidth={3} className="mt-1 flex-none text-green" aria-hidden />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* 4. Tools and materials */}
           <section data-section="tools" id="tools" className="mt-10 scroll-mt-24">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <SectionTitle n="02">Tools and materials</SectionTitle>
+              <SectionTitle n="03">Tools and materials</SectionTitle>
               <span className="spec inline-flex items-center gap-1.5 text-muted">
                 <Wrench size={14} aria-hidden /> Tick each item as you gather it
               </span>
@@ -461,7 +568,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* 5. Estimated time and difficulty */}
           <section data-section="time-difficulty" id="time-difficulty" className="mt-10 scroll-mt-24">
-            <SectionTitle n="03">Time and difficulty</SectionTitle>
+            <SectionTitle n="04">Time and difficulty</SectionTitle>
             <div className="panel-soft mt-4 grid divide-y divide-dashed divide-linestrong sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               <div className="p-5">
                 <p className="spec flex items-center gap-1.5 text-muted">
@@ -481,12 +588,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* 6. Numbered steps */}
           <section data-section="steps" id="steps" className="mt-10 scroll-mt-24">
-            <SectionTitle n="04">Step by step</SectionTitle>
+            <SectionTitle n="05">Step by step</SectionTitle>
             <ol className="relative mt-6 space-y-4">
               {guide.steps.map((step, i) => {
                 const StepIcon = stepIcon(step.heading, step.text);
                 return (
-                  <li key={step.heading} className="relative flex gap-3.5 sm:gap-4">
+                  <li key={step.heading} id={`step-${i + 1}`} className="relative flex scroll-mt-24 gap-3.5 sm:gap-4">
                     {i < guide.steps.length - 1 && (
                       <span
                         aria-hidden
@@ -558,7 +665,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* 8. Common mistakes */}
           <section data-section="common-mistakes" id="common-mistakes" className="mt-10 scroll-mt-24">
-            <SectionTitle n="05">Common mistakes</SectionTitle>
+            <SectionTitle n="06">Common mistakes</SectionTitle>
             <ul className="panel-soft mt-4 divide-y divide-dashed divide-line overflow-hidden">
               {guide.commonMistakes.map((m) => (
                 <li key={m} className="flex gap-3 px-5 py-3.5 leading-relaxed text-ink2">
@@ -573,7 +680,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* 9. Sources */}
           <section data-section="sources" id="sources" className="mt-10 scroll-mt-24">
-            <SectionTitle n="06">Sources</SectionTitle>
+            <SectionTitle n="07">Sources</SectionTitle>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               This guide is compiled from these manufacturer and official sources, written in
               our own words — it is collected information, not first-hand trade experience, and
@@ -603,9 +710,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           {/* 10. FAQ */}
           <section data-section="faq" id="faq" className="no-print mt-10 scroll-mt-24">
-            <SectionTitle n="07">Frequently asked questions</SectionTitle>
+            <SectionTitle n="08">Frequently asked questions</SectionTitle>
             <div className="mt-4">
-              <FaqAccordion faqs={guide.faqs} idPrefix={guide.slug} />
+              <FaqAccordion faqs={allFaqs} idPrefix={guide.slug} />
             </div>
           </section>
 
