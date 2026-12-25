@@ -519,8 +519,8 @@ function Toolkit({ labels }: SceneProps) {
       <circle cx="80" cy="46" r="13" className="gv-part" />
       <path d="M300 34 h34 M317 34 v28" className="gv-line-strong" />
       {labels && <>
-        <Label x={30} y={274} tx={110} ty={248} text="10 tools" />
-        <Label x={370} y={274} tx={300} ty={248} text="One box" anchor="end" />
+        <Label x={34} y={266} tx={110} ty={248} text="10 tools" />
+        <Label x={366} y={266} tx={300} ty={248} text="One box" anchor="end" />
         <Badge x={200} y={216} n={1} />
         <Mark x={356} y={120} ok />
       </>}
