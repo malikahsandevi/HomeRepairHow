@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Hammer, Menu, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import LanguagePicker from '@/components/LanguagePicker';
 import { HeaderAccount } from '@/lib/auth';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories } from '@/lib/guides';
@@ -56,21 +57,21 @@ export default function Header() {
       className="site-header sticky top-0 z-40 border-b-[1.5px] border-ink backdrop-blur"
       style={{ background: 'var(--header-bg)' }}
     >
-      <div className="wrap flex h-[4.25rem] items-center justify-between gap-3">
+      <div className="wrap flex h-[4.25rem] items-center justify-between gap-2 min-[420px]:gap-3">
         <Link
           href="/"
           aria-label="HomeRepairHow — home"
-          className="flex min-w-0 items-center gap-2.5 no-underline"
+          className="flex flex-none items-center gap-2 no-underline min-[420px]:gap-2.5"
           onClick={() => setOpen(false)}
         >
           <span
-            className="flex h-10 w-10 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accent"
+            className="flex h-9 w-9 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accent min-[420px]:h-10 min-[420px]:w-10"
             style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
           >
             <Hammer size={20} strokeWidth={2.2} aria-hidden />
           </span>
           <span className="min-w-0 leading-none">
-            <span className="block font-display text-[0.98rem] font-bold tracking-tight whitespace-nowrap text-ink min-[420px]:text-[1.35rem]">
+            <span className="block font-display text-[0.75rem] font-bold tracking-tight whitespace-nowrap text-ink min-[420px]:text-[1.35rem] ">
               HomeRepair<span className="text-accentdark">How</span>
             </span>
             <span className="spec mt-1 hidden text-muted min-[420px]:block">
@@ -79,13 +80,13 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
           {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={l.active ? 'page' : undefined}
-              className={`rounded-[5px] px-3 py-2 text-sm font-semibold whitespace-nowrap no-underline transition-colors hover:bg-accentsoft hover:text-accentdark ${
+              className={`rounded-[5px] px-2.5 py-2 text-sm font-semibold whitespace-nowrap no-underline transition-colors hover:bg-accentsoft hover:text-accentdark min-[1440px]:px-3 ${
                 l.active ? 'bg-accentsoft text-accentdark' : 'text-ink2'
               }`}
             >
@@ -94,7 +95,8 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex flex-none items-center gap-2.5">
+        <div className="flex flex-none items-center gap-1.5 min-[420px]:gap-2.5">
+          <LanguagePicker />
           <HeaderAccount />
           <ThemeToggle />
           <button
@@ -103,7 +105,7 @@ export default function Header() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="icon-btn lg:hidden"
+            className="icon-btn xl:hidden"
           >
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
@@ -114,11 +116,12 @@ export default function Header() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="menu-panel border-t border-dashed border-linestrong lg:hidden"
+          className="menu-panel border-t border-dashed border-linestrong xl:hidden"
           style={{ background: 'var(--header-bg)' }}
         >
           <div className="wrap py-4">
-            <p className="spec text-muted">Guide chapters</p>
+            <LanguagePicker variant="menu" />
+            <p className="spec mt-5 text-muted">Guide chapters</p>
             <ul className="mt-2 divide-y divide-dashed divide-line">
               {categories.map((c) => {
                 const Icon = categoryIcons[c.slug];

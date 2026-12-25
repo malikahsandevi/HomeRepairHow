@@ -168,6 +168,35 @@ is stored on a server, and there is **no save/bookmark option**.
   fade-in on viewport entry; inline brand spinners on async
   buttons. `prefers-reduced-motion` disables the animations.
 
+## Languages (52, machine-translated)
+
+Owner order 2026-12-25: 40+ languages and the site must actually
+translate. Implementation (`lib/languages.ts` +
+`components/LanguagePicker.tsx`):
+
+- **52 languages** in a custom header picker (Globe button, search
+  filter, native names; full picker also inside the mobile menu).
+  Includes Urdu, Hindi, Arabic, Spanish, French, German, Portuguese,
+  Russian, Chinese Simplified/Traditional, Japanese, Korean, and 40
+  more.
+- **Real translation** via the Google Translate website element —
+  the whole page (guides, blog, UI) translates in place. Google's
+  banner/gadget chrome is hidden; the picker footer carries the
+  "Machine translation by Google" attribution. Diagram SVG labels
+  may stay English; diagrams themselves are never broken by it.
+- **Lazy**: the translate script loads only on first picker open or
+  when a non-English `googtrans` cookie exists, so English visitors
+  pay nothing. The choice persists in the `googtrans` cookie across
+  pages/reloads; choosing English clears it and restores the
+  original text.
+- **RTL** (Urdu, Arabic, Persian, Pashto, Hebrew) sets `dir="rtl"` +
+  `lang` on `<html>` pre-paint from the cookie; diagrams and ad
+  slots keep left-to-right geometry.
+- **Honesty/SEO**: this is machine translation, not reviewed
+  translations. English is the original and canonical version;
+  there is deliberately **no hreflang** for machine-translated
+  variants.
+
 ## Firebase login (LIVE config)
 
 Optional accounts: Google + Email/Password sign-in and a `/profile/`

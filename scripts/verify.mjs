@@ -222,6 +222,21 @@ else {
   if (sw.includes("'/saved/'")) fail('sw.js: precaches removed /saved/ route');
 }
 if (routes.has('/saved/')) fail('/saved/ route still exists (save option removed by owner)');
+// languages: 40+ picker present, translate script stays lazy (never
+// in static HTML), mount point shipped on every page via layout
+const langSource = readFileSync(new URL('../lib/languages.ts', import.meta.url).pathname, 'utf8');
+const langCount = [...langSource.matchAll(/\{ code: '/g)].length;
+if (langCount < 44) fail(`languages: expected 44+ picker languages, found ${langCount}`);
+notes.push(`Picker languages: ${langCount}`);
+for (const [route, file] of routes) {
+  const html = readFileSync(file, 'utf8');
+  if (!html.includes('id="google_translate_element"'))
+    fail(`${route}: translate element mount point missing`);
+  if (!html.includes('aria-label="Choose language"'))
+    fail(`${route}: language picker button missing`);
+  if (html.includes('translate.google.com/translate_a/element.js'))
+    fail(`${route}: translate script in static HTML (must stay lazy-loaded)`);
+}
 const homeHtml = readFileSync(routes.get('/'), 'utf8');
 if (!homeHtml.includes('id="hrh-loader"')) fail('home: branded loader markup missing');
 if (!homeHtml.includes('Opening the handbook')) fail('home: loader label missing');

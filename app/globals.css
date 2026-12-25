@@ -812,3 +812,44 @@ figure.dotgrid, a.dotgrid, span.dotgrid { box-shadow: inset 0 1px 0 rgba(255,255
   body { background-image: none; }
   .panel, .panel-soft { box-shadow: none; background-image: none; }
 }
+
+/* ---------- language picker + Google Translate element ----------
+   The custom header picker is the only visible language control.
+   Google's own banner bar, gadget and hover balloon are hidden so
+   the handbook design stays clean; attribution lives in the picker
+   footer. The element mount point itself never shows. */
+#google_translate_element { display: none !important; }
+.goog-te-banner-frame,
+.goog-te-gadget,
+.goog-te-balloon-frame,
+iframe.skiptranslate { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+.lang-panel { animation: menu-in 0.18s ease both; }
+.lang-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  overscroll-behavior: contain;
+}
+.lang-list::-webkit-scrollbar { width: 8px; }
+.lang-list::-webkit-scrollbar-track { background: var(--paper-2); }
+.lang-list::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 2px solid var(--paper-2);
+  border-radius: 6px;
+}
+.lang-list::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* RTL reading (Urdu/Arabic/Persian/Pashto/Hebrew): diagrams and ad
+   slots keep their own left-to-right geometry; spec labels drop the
+   Latin letter-spacing that would break joined scripts. */
+html[dir="rtl"] .guide-visual,
+html[dir="rtl"] .ad-slot,
+html[dir="rtl"] .ad-rail { direction: ltr; }
+html[dir="rtl"] .spec { letter-spacing: 0.02em; }
+html[dir="rtl"] .stamp { transform: rotate(1.5deg); }
+
+@media print {
+  .lang-panel, #google_translate_element { display: none !important; }
+}

@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 
 // Set the theme before first paint: saved choice wins, otherwise the
 // visitor's system preference. Light is the handbook default.
-const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}try{if(sessionStorage.getItem('hrh-loader-seen')==='1'){document.documentElement.dataset.loader='seen';}}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}try{if(sessionStorage.getItem('hrh-loader-seen')==='1'){document.documentElement.dataset.loader='seen';}}catch(e){}try{var m=document.cookie.match(/(?:^|;\\s*)googtrans=\\/en\\/([^;]+)/);if(m){var c=decodeURIComponent(m[1]);var rtl=['ur','ar','fa','ps','iw'];document.documentElement.lang=c==='iw'?'he':c;document.documentElement.dir=rtl.indexOf(c)>-1?'rtl':'ltr';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const analyticsOn = siteConfig.analytics.enabled && siteConfig.analytics.measurementId;
@@ -98,6 +98,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <p className="spec hrh-loader-sub">Safety first · Step by step</p>
           </div>
         </div>
+        {/* Google Translate element mount point. The script itself is
+            loaded lazily by the language picker (English visitors load
+            nothing extra); this div stays hidden — the custom picker
+            in the header is the only visible language control. */}
+        <div id="google_translate_element" className="notranslate" translate="no" aria-hidden="true" />
         <LoaderGate />
         <ServiceWorkerRegister />
         <VisualReveal />
