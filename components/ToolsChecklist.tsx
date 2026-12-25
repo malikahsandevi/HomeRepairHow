@@ -92,12 +92,12 @@ export default function ToolsChecklist({ tools }: { tools: string[] }) {
           style={{ width: `${tools.length ? (done / tools.length) * 100 : 0}%` }}
         />
       </div>
-      <ul className="tools-grid mt-4 grid gap-2.5 sm:grid-cols-2">
+      <ul className="tools-grid mt-4 sm:columns-2 sm:gap-2.5">
         {tools.map((tool, i) => {
           const isChecked = checked[i];
           const ToolIcon = toolIcon(tool);
           return (
-            <li key={tool}>
+            <li key={tool} className="mb-2.5 break-inside-avoid">
               <button
                 type="button"
                 role="checkbox"
