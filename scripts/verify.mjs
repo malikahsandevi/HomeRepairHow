@@ -122,9 +122,26 @@ for (const [route, file] of routes) {
     }
   }
 
-  // no ad / analytics scripts while disabled
-  if (/adsbygoogle|googletagmanager|google-analytics|gtag\(/.test(html)) {
-    fail(`${route}: ad/analytics script present while disabled`);
+  // Google Tag Manager (owner container GTM-N4GLC7P2, 2026-12-25):
+  // exactly one container script + one noscript iframe per page,
+  // dataLayer initialised before the container loads. Direct GA /
+  // AdSense scripts stay banned — tags belong inside GTM.
+  // Count real tags/snippets only — the RSC flight payload repeats
+  // the markup escaped, which must not count as a second injection.
+  const gtmScripts = [
+    ...html.matchAll(/\(window,document,'script','dataLayer','GTM-N4GLC7P2'\);<\/script>/g),
+  ].length;
+  const gtmNoscripts = [
+    ...html.matchAll(/<iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-N4GLC7P2"/g),
+  ].length;
+  if (gtmScripts !== 1) fail(`${route}: expected 1 GTM snippet, found ${gtmScripts}`);
+  if (gtmNoscripts !== 1) fail(`${route}: expected 1 GTM noscript iframe, found ${gtmNoscripts}`);
+  const dataLayerAt = html.indexOf("w[l]=w[l]||[];w[l].push({'gtm.start'");
+  const gtmAt = html.indexOf('googletagmanager.com/gtm.js?id=');
+  if (dataLayerAt === -1 || gtmAt === -1 || dataLayerAt > gtmAt)
+    fail(`${route}: dataLayer init missing or after GTM script`);
+  if (/adsbygoogle|google-analytics\.com|gtag\/js/.test(html)) {
+    fail(`${route}: direct ad/analytics script present (tags belong in GTM)`);
   }
 
   // no visible placeholders / owner notes / native details UI

@@ -6,9 +6,9 @@ import { socialCards } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'What data HomeRepairHow collects (as little as possible), how cookies and advertising would work if enabled, and your choices.',
+    'What data HomeRepairHow collects (as little as possible), how cookies, analytics tags, and advertising work, and your choices.',
   alternates: { canonical: '/privacy-policy/' },
-  ...socialCards('Privacy Policy', 'What data HomeRepairHow collects (as little as possible), how cookies and advertising would work if enabled, and your choices.', '/privacy-policy/'),
+  ...socialCards('Privacy Policy', 'What data HomeRepairHow collects (as little as possible), how cookies, analytics tags, and advertising work, and your choices.', '/privacy-policy/'),
 };
 
 export default function PrivacyPolicyPage() {
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
       <h2>What we collect</h2>
       <p>
         Every guide is free to read with no account, no comments, and no newsletter. We do not
-        ask for your name or email to read a guide, and we do not build profiles of readers.
+        ask for your name or email to read a guide, and we never sell reader data.
         The site stores your light-or-dark theme choice in your own browser on your device so
         it remembers it next visit. It is never sent to us. Your browser also caches the
         site&rsquo;s pages and files (through a service worker) so repeat visits load fast and
@@ -58,11 +58,33 @@ export default function PrivacyPolicyPage() {
 
       <h2>Cookies, analytics, and advertising</h2>
       <p>
-        Analytics is <strong>off</strong> on this site, so no analytics scripts load. Display
-        advertising is provided by <strong>Adsterra</strong>. When ads are enabled, Adsterra
-        and its advertising partners may set cookies and similar technologies and collect usage
-        data (such as IP address, device and browser information, and pages viewed) to serve
-        and measure ads, under Adsterra&rsquo;s own privacy policy.
+        This site uses <strong>Google Tag Manager</strong> to load measurement tags (such as
+        Google Analytics) that help us understand which guides are read and how the site is
+        used. Tag Manager itself is a container: the tags loaded through it may set cookies
+        and similar technologies and collect usage data (such as IP address, device and
+        browser information, and pages viewed), processed by Google under the{' '}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+          Google Privacy Policy
+        </a>
+        . You can opt out of Google Analytics with Google&rsquo;s{' '}
+        <a
+          href="https://tools.google.com/dlpage/gaoptout"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          opt-out browser add-on
+        </a>{' '}
+        and control ad personalization in{' '}
+        <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+          Google Ads Settings
+        </a>
+        .
+      </p>
+      <p>
+        Display advertising is provided by <strong>Adsterra</strong>. Adsterra and its
+        advertising partners may set cookies and similar technologies and collect usage data
+        (such as IP address, device and browser information, and pages viewed) to serve and
+        measure ads, under Adsterra&rsquo;s own privacy policy.
       </p>
       <p>
         You can block or delete cookies in your browser settings at any time, use your

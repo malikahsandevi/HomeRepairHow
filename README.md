@@ -214,9 +214,20 @@ Search Console: verification meta tag is in `app/layout.tsx`
 (`verification.google`). After deploy, verify the property and submit
 `https://homerepairhow.web.app/sitemap.xml` (pending parent round).
 
-Firebase Analytics is intentionally not initialized. Analytics config
-in `lib/site-config.ts` stays off unless the owner orders it (update
-Privacy Policy + consent first).
+Firebase Analytics is intentionally not initialized.
+
+## Google Tag Manager (LIVE container)
+
+Owner's GTM container **GTM-N4GLC7P2** installed 2026-12-25. The ID
+lives in `lib/site-config.ts` -> `analytics.gtmId` (empty = no GTM);
+`app/layout.tsx` initialises `dataLayer`, loads `gtm.js` async in the
+head once per page, and ships the standard noscript iframe right
+after the opening body tag. Which measurement/marketing tags fire is
+controlled in the GTM dashboard, not in this codebase — direct GA4
+(gtag.js) config stays off so tags are not double-loaded. Privacy
+Policy carries the GTM/analytics cookies disclosure with Google
+privacy + opt-out links. The service worker never caches
+googletagmanager.com (all cross-origin requests bypass the cache).
 
 ## Deploy the static output
 
@@ -243,7 +254,7 @@ These are owner decisions/reviews that remain:
 | 2 | Legal entity name, business address, jurisdiction (confirm; then add to Privacy/Terms if required) | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` (config only, not rendered) |
 | 3 | ~~Adsterra listing + codes~~ — done 2026-12-25, website ID 6313324, enabled | `lib/site-config.ts` → `ads.adsterra` |
 | 3b | ~~Firebase console setup~~ — done 2026-12-25; Search Console verify + sitemap submit after deploy | `lib/firebase-config.ts`, `app/layout.tsx` |
-| 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
+| 4 | ~~Google Tag Manager~~ — done 2026-12-25, container GTM-N4GLC7P2; tags managed in GTM dashboard | `lib/site-config.ts` → `analytics.gtmId` |
 | 5 | ~~Affiliate links~~ — dropped by owner 2026-12-25 (Affiliate Disclosure page removed) | — |
 | 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |
 | 7 | Legal review of Privacy Policy and Terms of Use | owner / lawyer |

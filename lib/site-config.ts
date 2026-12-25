@@ -88,11 +88,14 @@ export const siteConfig = {
   },
 
   analytics: {
-    // Analytics stays OFF by default. The site collects no personal data
-    // and uses no browser storage. If you enable analytics later, add
-    // consent handling for EU visitors first.
-    // TODO(owner): set enabled: true and add your measurement ID only
-    // after choosing a tool and updating the Privacy Policy.
+    // Google Tag Manager (owner's container, installed 2026-12-25).
+    // The container loads on every page from app/layout.tsx; which
+    // measurement/marketing tags fire inside it is controlled in the
+    // GTM dashboard, not in this codebase. Privacy Policy carries the
+    // GTM/analytics cookies disclosure. Empty string = no GTM.
+    gtmId: 'GTM-N4GLC7P2',
+    // Direct GA4 (gtag.js) stays OFF — measurement tags belong in the
+    // GTM container above, not hard-coded here.
     enabled: false,
     measurementId: '', // placeholder — empty until configured
   },

@@ -61,6 +61,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const analyticsOn = siteConfig.analytics.enabled && siteConfig.analytics.measurementId;
+  const gtmId = siteConfig.analytics.gtmId;
   return (
     <html
       lang="en"
@@ -70,8 +71,34 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Google Tag Manager (standard snippet): dataLayer is
+            initialised and gtm.start pushed before the container
+            script is inserted async. One inline tag in the root
+            layout head — a separate async <script src> gets hoisted
+            by Next.js ahead of the dataLayer init, and client route
+            changes never re-inject this. */}
+        {gtmId ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`,
+            }}
+          />
+        ) : null}
       </head>
       <body>
+        {/* Google Tag Manager (noscript) — standard iframe fallback
+            immediately after the opening body tag. */}
+        {gtmId ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
         {/* Branded first-load screen: overlay only, content is in the
             DOM underneath. LoaderGate fades it out the moment the
             page hydrates; CSS auto-hides it as a no-JS fallback. */}
