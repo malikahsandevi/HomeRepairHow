@@ -7,7 +7,7 @@ import type { GuideFaq } from '@/lib/guides';
 /** Custom FAQ accordion — one open at a time, smooth height,
  *  fully keyboard accessible. No native <details>. */
 export default function FaqAccordion({ faqs, idPrefix }: { faqs: GuideFaq[]; idPrefix: string }) {
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="panel-soft divide-y divide-dashed divide-line overflow-hidden">
       {faqs.map((faq, i) => {
