@@ -20,34 +20,61 @@ export default function PrivacyPolicyPage() {
     >
       <h2>Who we are</h2>
       <p>
-        HomeRepairHow is a home repair guide site run by {siteConfig.author.name}. This site
-        has no accounts, no comment forms, and no contact inbox.
+        HomeRepairHow is a home repair guide site run by {siteConfig.author.name}. Accounts are
+        optional and only for saving guides. This site has no comment forms and no contact
+        inbox, and nobody here can reply to repair questions.
       </p>
 
       <h2>What we collect</h2>
       <p>
-        This is a static website with no accounts, no comments, and no newsletter. We do not ask
-        for your name, email, or any personal information to read a guide, and we do not build
-        profiles of readers. The one thing the site stores is your light-or-dark theme choice, kept
-        in your own browser on your device so the site remembers it next visit. It is never sent
+        Every guide is free to read with no account, no comments, and no newsletter. We do not
+        ask for your name or email to read a guide, and we do not build profiles of readers.
+        The site stores your light-or-dark theme choice (and your saved-guides list layout) in
+        your own browser on your device so it remembers them next visit. They are never sent
         to us.
       </p>
       <p>
         Our hosting provider may keep standard server logs (such as IP address and pages
-        requested) for security and reliability, as most hosts do. If you email us, we receive the
-        address and message you send, and we use them only to reply.
+        requested) for security and reliability, as most hosts do. This site has no contact
+        inbox or comment forms, so we do not receive messages from visitors.
+      </p>
+
+      <h2>Optional accounts and saved guides (Firebase)</h2>
+      <p>
+        If you choose to create an account, sign-in is handled by{' '}
+        <strong>Google Firebase Authentication</strong> (Google sign-in or email and password).
+        Firebase stores your name, email address, and sign-in provider so you can log in. Guides
+        you save are stored in <strong>Cloud Firestore</strong> under your account only — the
+        database rules allow only you to read or change your saved list. We use this data only
+        to show your saved guides back to you. We never sell account data, and saved guides are
+        never used to build advertising profiles.
+      </p>
+      <p>
+        You can delete your account at any time from your profile page; deleting it permanently
+        removes your account and every saved guide. You can also remove individual saved guides
+        from the Saved page. Google processes Firebase data under its own privacy policy.
       </p>
 
       <h2>Cookies, analytics, and advertising</h2>
       <p>
-        Analytics and advertising are <strong>off</strong> on this site today, so no analytics or
-        ad scripts load and no advertising cookies are set by us.
+        Analytics is <strong>off</strong> on this site, so no analytics scripts load. Display
+        advertising is provided by <strong>Adsterra</strong>. When ads are enabled, Adsterra
+        and its advertising partners may set cookies and similar technologies and collect usage
+        data (such as IP address, device and browser information, and pages viewed) to serve
+        and measure ads, under Adsterra&rsquo;s own privacy policy.
       </p>
       <p>
-        If advertising (such as Google AdSense) or an analytics tool is enabled in the future,
-        those services may set cookies and collect usage data under their own policies. This page
-        will be updated before anything like that is switched on, including consent handling for
-        visitors in regions that require it, such as the EU.
+        You can block or delete cookies in your browser settings at any time, use your
+        browser&rsquo;s tracking-protection or an ad blocker, and learn about opting out of
+        interest-based advertising through industry tools such as the{' '}
+        <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">
+          Digital Advertising Alliance opt-out page
+        </a>{' '}
+        and{' '}
+        <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer">
+          Your Online Choices
+        </a>{' '}
+        (EU). Blocking cookies does not break the guides.
       </p>
 
       <h2>Affiliate links</h2>
@@ -66,8 +93,8 @@ export default function PrivacyPolicyPage() {
       <h2>Your choices</h2>
       <p>
         You can block or delete cookies and site storage in your browser settings at any time;
-        clearing site data also removes your saved theme choice. Because we hold no accounts or
-        personal profiles, there is normally nothing for us to delete.
+        clearing site data also removes your saved theme choice. If you made an account, you
+        can delete it and all saved guides from your profile page at any time.
       </p>
 
       <h2>Children</h2>

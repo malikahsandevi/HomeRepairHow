@@ -152,7 +152,7 @@ if (existsSync(sitemapPath)) {
     if (!routes.has(route)) fail(`sitemap URL has no page: ${u}`);
   }
   for (const route of routes.keys()) {
-    if (NOT_FOUND_ROUTES.has(route)) continue;
+    if (NOT_FOUND_ROUTES.has(route) || route === '/saved/' || route === '/profile/') continue;
     if (!sitemapUrls.includes(SITE_URL + route)) fail(`orphan page not in sitemap: ${route}`);
   }
 }

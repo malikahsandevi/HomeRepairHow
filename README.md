@@ -98,26 +98,61 @@ Open Graph URLs. The site currently runs on the Firebase default domain
 (`https://homerepairhow.web.app`); replace it here when a custom domain
 is bought, then rebuild and redeploy.
 
-## Turn on AdSense (one place, after approval only)
+## Adsterra ads (slot system ready, codes pending)
 
-In `lib/site-config.ts`:
+The full ad slot system is built (`components/AdSlot.tsx`): leaderboard,
+native, and box placements in content (never header/hero/footer, never
+two blocks together), left/right sticky rails on wide desktop only
+(>=1600px, inside the content zone, stopping before the footer),
+per-screen unit sizes, lazy loading near the viewport, slots completely
+invisible until an ad fills and never disappearing after, print hides
+ads. Privacy Policy already carries the Adsterra cookies disclosure and
+opt-out links.
 
-```ts
-ads: {
-  adsEnabled: true,
-  adsensePublisherId: 'ca-pub-XXXXXXXXXXXXXXXX',
-},
-```
+To turn ads on (owner's Chrome, Adsterra account):
 
-While `adsEnabled` is `false`, **no ad script loads anywhere**. Do not
-enable ads before AdSense approval. When you do, update the Privacy
-Policy and Affiliate Disclosure pages first, and add consent handling if
-you serve EU visitors.
+1. List `homerepairhow.web.app` as a website in Adsterra (adult ads OFF,
+   no popunder).
+2. Create units: leaderboard 320x50 (mobile), 468x60 (tablet),
+   728x90 (desktop); native banner; box 300x250; rails 160x600 (left)
+   and 160x300 (right).
+3. Paste each unit's code into `lib/site-config.ts` ->
+   `ads.adsterra.units.<unit>.<mobile|tablet|desktop>` and set
+   `ads.adsterra.enabled: true`. Native is responsive — the same code
+   can go in all three sizes.
+4. Rebuild, redeploy, and live-check fill at mobile/tablet/desktop.
+   Save every unit ID/code back into this README so the panel never has
+   to be reopened to fetch them.
 
-Analytics works the same way (`analytics.enabled` + `measurementId` in
-the same file) and is off by default. The site currently collects no
-personal data; the only browser storage is the visitor's light/dark
-theme choice, kept on their own device.
+While `enabled` is `false` (or a code is empty), **no ad script loads
+and slots render nothing** — zero layout shift.
+
+## Firebase login + saved guides (code ready, console setup pending)
+
+Optional accounts like Debtvia: Google + Email/Password sign-in, save/
+bookmark guides, `/saved/` (list/grid) and `/profile/` pages, saved
+guides in Firestore at `users/{uid}/savedGuides/{slug}`, owner-only
+rules in `firestore.rules`. Guides are fully usable without an account.
+While `lib/firebase-config.ts` is empty, all login/save UI is hidden.
+
+Console setup (owner's Chrome, project `homerepairhow`):
+
+1. Project settings > Your apps > add a **Web app**, copy its config
+   into `lib/firebase-config.ts` (`FIREBASE_CONFIG`).
+2. Authentication > Sign-in method: enable **Google** and
+   **Email/Password**.
+3. Authentication > Settings > Authorized domains: confirm
+   `homerepairhow.web.app` and `homerepairhow.firebaseapp.com` are
+   listed (add `localhost` for local testing).
+4. Firestore Database: create database (production mode), then publish
+   the rules from `firestore.rules` (console Rules tab, or
+   `firebase deploy --only firestore:rules`).
+5. Rebuild + redeploy hosting, then test: sign up with full name,
+   save a guide, check `/saved/` and `/profile/`, delete a test account.
+
+Firebase Analytics is intentionally not initialized. Analytics config
+in `lib/site-config.ts` stays off unless the owner orders it (update
+Privacy Policy + consent first).
 
 ## Add affiliate links (after program approval only)
 
@@ -144,14 +179,16 @@ any static host behind your custom domain, for example:
 ## PLACEHOLDERS — owner items still open
 
 Nothing in this list is rendered on the site as placeholder text — the
-legal pages are written generically and the contact email is real.
+legal pages are written generically and there is deliberately no
+public contact email (guides only, no personal repair advice).
 These are owner decisions/reviews that remain:
 
 | # | Item | Where |
 |---|------|-------|
 | 1 | Custom domain to replace `https://homerepairhow.web.app` (optional; site is live on web.app) | `lib/site-config.ts` → `siteUrl` |
 | 2 | Legal entity name, business address, jurisdiction (confirm; then add to Privacy/Terms if required) | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` (config only, not rendered) |
-| 3 | AdSense publisher ID + enable flag (only after approval) | `lib/site-config.ts` → `ads` |
+| 3 | Adsterra listing for homerepairhow.web.app + unit codes + enable flag | `lib/site-config.ts` → `ads.adsterra` (see Adsterra section above) |
+| 3b | Firebase console setup: web app config, Auth providers, Firestore + rules | `lib/firebase-config.ts`, `firestore.rules` (see Firebase section above) |
 | 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
 | 5 | Affiliate links + program names (only after program approval) | guide data in `lib/guides.ts`, `app/affiliate-disclosure/page.tsx` |
 | 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |
@@ -170,7 +207,11 @@ components/           Header (mobile menu + theme toggle), Footer,
                       GuideFinder (search + index), GuideRow,
                       FaqAccordion, ToolsChecklist, StaticPage, JsonLd
 lib/guides.ts         All guide + category content (typed data)
-lib/site-config.ts    Domain, contact email, ads, analytics switches
+lib/site-config.ts    Domain, Adsterra units, analytics switches
+lib/firebase-config.ts Firebase web config (empty = login UI hidden)
+lib/auth.tsx          Auth provider, login modal, save button
+components/GuideVisual.tsx  Hand-built labeled SVG diagram per guide
+components/AdSlot.tsx Adsterra slots + sticky rails
 scripts/verify.mjs    Verification battery for the static export
 public/favicon.svg
 out/                  Static export (generated by npm run build)

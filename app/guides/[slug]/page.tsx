@@ -4,18 +4,43 @@ import type { Metadata } from 'next';
 import {
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
+  Bath,
+  BatteryCharging,
+  BookOpenCheck,
   CalendarCheck,
   ChevronRight,
   CircleX,
   Clock,
+  DoorOpen,
+  Droplets,
   ExternalLink,
+  Eye,
+  Flashlight,
+  Gauge,
+  Hand,
+  ListChecks,
+  Paintbrush,
   PhoneCall,
+  Plug,
+  RotateCcw,
+  Scissors,
+  Screwdriver,
+  Search,
   ShieldAlert,
+  ShowerHead,
+  Tag,
+  Sparkles,
   Wrench,
+  Zap,
+  type LucideIcon,
 } from 'lucide-react';
-import { PrintButton } from '@/components/ActionButtons';
+import AdSlot from '@/components/AdSlot';
+import { CopyLinkButton, PrintButton } from '@/components/ActionButtons';
+import { SaveGuideButton } from '@/lib/auth';
 import FaqAccordion from '@/components/FaqAccordion';
 import GuideRow, { DifficultyMeter, formatDate } from '@/components/GuideRow';
+import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import ToolsChecklist from '@/components/ToolsChecklist';
 import { categoryIcons } from '@/components/category-icons';
@@ -72,6 +97,35 @@ function SectionTitle({ n, children }: { n: string; children: string }) {
   );
 }
 
+/** Small visual marker per step, chosen from what the step does. */
+function stepIcon(heading: string, text: string): LucideIcon {
+  const s = `${heading} ${text}`.toLowerCase();
+  if (/shut off|turn off|switch off|breaker|power|unplug/.test(s)) return Zap;
+  if (/water|flush|drain|leak|rinse|soak/.test(s)) return Droplets;
+  if (/watch|look|check|inspect|find|test|listen/.test(s)) return Eye;
+  if (/search|locate|identify/.test(s)) return Search;
+  if (/screw|tighten|loosen/.test(s)) return Screwdriver;
+  if (/cut|scrape|remove the old|peel/.test(s)) return Scissors;
+  if (/paint|prime|compound|caulk|smooth|fill|patch|sand/.test(s)) return Paintbrush;
+  if (/battery/.test(s)) return BatteryCharging;
+  if (/plug|outlet|reset|gfci/.test(s)) return Plug;
+  if (/door|hinge|handle|lever/.test(s)) return DoorOpen;
+  if (/shower/.test(s)) return ShowerHead;
+  if (/tub|bath/.test(s)) return Bath;
+  if (/clean|wipe|dry/.test(s)) return Sparkles;
+  if (/flashlight|light/.test(s)) return Flashlight;
+  if (/again|repeat|wait|dry time|cure/.test(s)) return RotateCcw;
+  if (/hand|finger|press|push|pull|lift|turn/.test(s)) return Hand;
+  return Wrench;
+}
+
+const SAFETY_GLANCE: Record<string, string> = {
+  plumbing: 'Water shutoff first',
+  'walls-and-drywall': 'Mask + ventilation',
+  'doors-and-hardware': 'Pinch points',
+  electrical: 'Power off first',
+};
+
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const guide = getGuide(slug);
@@ -86,6 +140,23 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     ...guides.filter((g) => g.category !== guide.category),
   ].slice(0, 3);
   const url = `${siteConfig.siteUrl}/guides/${guide.slug}/`;
+  const wordCount = [
+    guide.shortAnswer,
+    ...guide.safety,
+    ...guide.steps.map((s) => `${s.heading} ${s.text}`),
+    ...guide.faqs.map((f) => `${f.question} ${f.answer}`),
+  ]
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readingMinutes = Math.max(2, Math.round(wordCount / 200));
+  const tags = [
+    category?.name ?? 'Guides',
+    guide.title.replace('How to ', ''),
+    `${guide.difficulty} DIY`,
+    'Step by step',
+    'Safety first',
+  ];
 
   return (
     <article className="wrap py-8 sm:py-10">
@@ -149,6 +220,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
       {/* 1. Title + last reviewed date */}
       <header data-section="title" className="mt-6">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
           <span className="stamp text-green">
             <CategoryIcon size={13} aria-hidden /> {category?.name}
@@ -161,20 +234,85 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <h1 className="mt-4 font-display text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl">
           {guide.title}
         </h1>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-dashed border-linestrong py-3 text-sm font-medium text-muted">
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-dashed border-linestrong py-3.5 text-sm font-medium text-muted">
+          <span className="inline-flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="flex h-10 w-10 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-greensoft font-display text-sm font-bold text-green"
+            >
+              AA
+            </span>
+            <span className="leading-tight">
+              <span className="block font-semibold text-ink">{siteConfig.author.name}</span>
+              <span className="block text-xs">{siteConfig.author.role}</span>
+            </span>
+          </span>
           <span className="inline-flex items-center gap-1.5">
             <CalendarCheck size={15} className="text-green" aria-hidden />
             Last reviewed: <time dateTime={guide.updated} className="text-ink">{formatDate(guide.updated)}</time>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Clock size={15} className="text-green" aria-hidden /> {guide.time}
+            <Clock size={15} className="text-green" aria-hidden /> {readingMinutes} min read
           </span>
-          <DifficultyMeter difficulty={guide.difficulty} />
-          <span>
-            By {siteConfig.author.name}, {siteConfig.author.role.toLowerCase()}
+          <span className="stamp text-green">
+            <BadgeCheck size={13} aria-hidden /> Source-verified
           </span>
-          <PrintButton className="ml-auto min-h-10 px-4 py-2 text-sm" />
+          <span className="ml-auto flex flex-wrap gap-2.5">
+            <SaveGuideButton slug={guide.slug} className="min-h-10 px-4 py-2 text-sm" />
+            <PrintButton className="min-h-10 px-4 py-2 text-sm" />
+          </span>
         </div>
+        <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-muted">
+          <BadgeCheck size={16} className="mt-0.5 flex-none text-green" aria-hidden />
+          <span>
+            Content verified against manufacturer and official sources · Reviewed{' '}
+            {formatDate(guide.updated)} · Sources linked below. Compiled information — not
+            personal testing or trade experience.
+          </span>
+        </p>
+          </div>
+          <figure className="no-print dotgrid m-0 overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-paper2 px-3 pt-3" style={{ boxShadow: 'var(--hard-shadow-sm)' }}>
+            <GuideVisual slug={guide.slug} />
+            <figcaption className="spec border-t border-dashed border-linestrong px-2 py-2.5 text-muted">
+              Fig. {String(index + 1).padStart(2, '0')} — Know the parts before you start
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* At a glance — the whole job in four tiles */}
+        <dl className="no-print mt-7 grid grid-cols-2 divide-dashed divide-linestrong overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-card sm:grid-cols-4 sm:divide-x">
+          <div className="border-b border-dashed border-linestrong p-4 sm:border-b-0">
+            <dt className="spec flex items-center gap-1.5 text-muted">
+              <Clock size={14} className="text-accentdark" aria-hidden /> Time
+            </dt>
+            <dd className="m-0 mt-1.5 font-display text-base leading-snug font-semibold text-ink">{guide.time}</dd>
+          </div>
+          <div className="border-b border-l border-dashed border-linestrong p-4 sm:border-b-0 sm:border-l-0">
+            <dt className="spec flex items-center gap-1.5 text-muted">
+              <Gauge size={14} className="text-accentdark" aria-hidden /> Difficulty
+            </dt>
+            <dd className="m-0 mt-1.5 flex flex-wrap items-center gap-2.5 font-display text-base font-semibold text-ink">
+              {guide.difficulty}
+              <DifficultyMeter difficulty={guide.difficulty} showLabel={false} />
+            </dd>
+          </div>
+          <div className="p-4">
+            <dt className="spec flex items-center gap-1.5 text-muted">
+              <ListChecks size={14} className="text-accentdark" aria-hidden /> Tools to gather
+            </dt>
+            <dd className="m-0 mt-1.5 font-display text-base font-semibold text-ink">
+              {guide.tools.length} items
+            </dd>
+          </div>
+          <div className="border-l border-dashed border-linestrong p-4 sm:border-l-0">
+            <dt className="spec flex items-center gap-1.5 text-muted">
+              <ShieldAlert size={14} className="text-accentdark" aria-hidden /> Safety
+            </dt>
+            <dd className="m-0 mt-1.5 font-display text-base leading-snug font-semibold text-ink">
+              {SAFETY_GLANCE[guide.category] ?? 'Read the safety box'}
+            </dd>
+          </div>
+        </dl>
       </header>
 
       {/* Mobile jump chips */}
@@ -261,8 +399,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           {/* 3. Short answer */}
           <section data-section="short-answer" id="short-answer" className="mt-10 scroll-mt-24">
             <SectionTitle n="01">The short answer</SectionTitle>
-            <div className="panel-soft mt-4 border-l-4 border-l-green p-5 sm:p-6">
-              <p className="text-[1.05rem] leading-relaxed text-ink2">{guide.shortAnswer}</p>
+            <div className="panel-soft mt-4 flex gap-4 border-l-4 border-l-green p-5 sm:p-6">
+              <span className="hidden h-11 w-11 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-greensoft text-green sm:flex">
+                <BookOpenCheck size={20} aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg leading-relaxed font-medium text-ink">{guide.shortAnswer}</p>
+                <p className="mt-3 border-t border-dashed border-linestrong pt-3 text-sm leading-relaxed text-muted">
+                  Compiled from manufacturer and official sources, linked below. General
+                  information only — we can’t diagnose or fix your specific home.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -287,6 +434,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </p>
           </section>
 
+          <AdSlot unit="leaderboard" />
+
           {/* 5. Estimated time and difficulty */}
           <section data-section="time-difficulty" id="time-difficulty" className="mt-10 scroll-mt-24">
             <SectionTitle n="03">Time and difficulty</SectionTitle>
@@ -310,30 +459,47 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           {/* 6. Numbered steps */}
           <section data-section="steps" id="steps" className="mt-10 scroll-mt-24">
             <SectionTitle n="04">Step by step</SectionTitle>
-            <ol className="relative mt-6 space-y-0">
-              {guide.steps.map((step, i) => (
-                <li key={step.heading} className="relative flex gap-4 pb-7 last:pb-0 sm:gap-5">
-                  {i < guide.steps.length - 1 && (
+            <ol className="relative mt-6 space-y-4">
+              {guide.steps.map((step, i) => {
+                const StepIcon = stepIcon(step.heading, step.text);
+                return (
+                  <li key={step.heading} className="relative flex gap-3.5 sm:gap-4">
+                    {i < guide.steps.length - 1 && (
+                      <span
+                        aria-hidden
+                        className="absolute top-14 -bottom-4 left-[1.3125rem] border-l-2 border-dashed border-linestrong"
+                      />
+                    )}
                     <span
                       aria-hidden
-                      className="absolute top-12 bottom-0 left-[1.3125rem] border-l-2 border-dashed border-linestrong"
-                    />
-                  )}
-                  <span
-                    aria-hidden
-                    className="z-10 flex h-11 w-11 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-accent font-mono text-base font-bold tabular-nums"
-                    style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 pt-1.5">
-                    <h3 className="font-display text-xl font-semibold text-ink">{step.heading}</h3>
-                    <p className="mt-1.5 leading-relaxed text-ink2">{step.text}</p>
-                  </div>
-                </li>
-              ))}
+                      className="z-10 flex h-11 w-11 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-accent font-mono text-base font-bold tabular-nums"
+                      style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
+                    >
+                      {i + 1}
+                    </span>
+                    <div className="panel-soft min-w-0 flex-1 p-4 sm:p-5">
+                      <div className="flex items-start gap-3.5">
+                        <span
+                          aria-hidden
+                          className="flex h-11 w-11 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark"
+                        >
+                          <StepIcon size={20} />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-display text-xl leading-snug font-semibold text-ink">
+                            {step.heading}
+                          </h3>
+                          <p className="mt-1.5 leading-relaxed text-ink2">{step.text}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </section>
+
+          <AdSlot unit="native" />
 
           {/* 7. When to call a professional */}
           <section
@@ -374,11 +540,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </ul>
           </section>
 
+          <AdSlot unit="box" />
+
           {/* 9. Sources */}
           <section data-section="sources" id="sources" className="mt-10 scroll-mt-24">
             <SectionTitle n="06">Sources</SectionTitle>
-            <p className="mt-3 text-sm text-muted">
-              This guide was researched from these manufacturer and official sources:
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              This guide is compiled from these manufacturer and official sources, written in
+              our own words — it is collected information, not first-hand trade experience, and
+              it cannot replace a licensed professional who can see your home:
             </p>
             <ul className="panel-soft mt-3 divide-y divide-dashed divide-line overflow-hidden">
               {guide.sources.map((s, i) => (
@@ -429,6 +599,57 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <FaqAccordion faqs={guide.faqs} idPrefix={guide.slug} />
             </div>
           </section>
+
+          {/* Blog footer: tags, share, author box */}
+          <div className="no-print mt-10 border-t border-dashed border-linestrong pt-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="spec inline-flex items-center gap-1.5 text-muted">
+                <Tag size={13} aria-hidden /> Filed under
+              </span>
+              {tags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/category/${guide.category}/`}
+                  className="rounded-full border border-linestrong bg-card px-3 py-1 text-sm font-semibold text-ink2 no-underline transition-colors hover:border-ink hover:bg-accentsoft hover:text-accentdark"
+                >
+                  {tag}
+                </Link>
+              ))}
+              <span className="ml-auto">
+                <CopyLinkButton />
+              </span>
+            </div>
+
+            <aside className="panel-soft mt-6 flex gap-4 p-5 sm:p-6" aria-label="About the author">
+              <span
+                aria-hidden
+                className="flex h-14 w-14 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-greensoft font-display text-lg font-bold text-green"
+              >
+                AA
+              </span>
+              <div className="min-w-0">
+                <p className="spec text-muted">Written and compiled by</p>
+                <p className="mt-1 font-display text-xl font-semibold text-ink">
+                  {siteConfig.author.name}
+                  <span className="ml-2 align-middle text-sm font-medium text-muted">
+                    {siteConfig.author.role}
+                  </span>
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink2">
+                  {siteConfig.author.note} This guide is compiled from manufacturer and
+                  official sources, linked above, and verified against them — it is general
+                  information, not personal advice, and nobody here can diagnose or fix your
+                  specific home.
+                </p>
+                <Link
+                  href="/about/"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
+                >
+                  About HomeRepairHow <ArrowRight size={15} aria-hidden />
+                </Link>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
 
@@ -473,7 +694,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {/* Related guides */}
       <section className="no-print mt-12" aria-label="Related guides">
         <p className="spec text-accentdark">Keep fixing</p>
-        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Related guides</h2>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">More from the handbook</h2>
         <div className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
           {related.map((g) => (
             <GuideRow key={g.slug} item={toIndexItem(g.slug)} />

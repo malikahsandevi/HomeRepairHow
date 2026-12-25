@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, DoorOpen, Droplets, Home, Wrench } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import GuideRow from '@/components/GuideRow';
 import { guides } from '@/lib/guides';
 import { toIndexItem } from '@/lib/index-items';
@@ -96,6 +97,8 @@ export default function NotFound() {
           ))}
         </div>
       </section>
+
+      <AdSlot unit="native" />
     </div>
   );
 }

@@ -88,7 +88,8 @@ export default function Footer() {
       <div className="border-t border-dashed border-white/25">
         <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-xs opacity-80">
           <p>
-            © {year} {siteConfig.name}. Guides are general information, not professional advice.
+            © {year} {siteConfig.name}. Guides compiled from manufacturer and official sources.
+            General information only — we can’t advise on or fix your specific home.
           </p>
           <p className="spec">Safety first · Tools list · Numbered steps · Know when to call a pro</p>
         </div>

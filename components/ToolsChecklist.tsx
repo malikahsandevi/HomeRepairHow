@@ -1,7 +1,53 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import {
+  BatteryCharging,
+  Cable,
+  Check,
+  CircleDot,
+  Drill,
+  Droplets,
+  Flashlight,
+  FlaskConical,
+  Hand,
+  Layers,
+  PaintBucket,
+  Paintbrush,
+  Pencil,
+  Plug,
+  RotateCcw,
+  Ruler,
+  Scissors,
+  Screwdriver,
+  Slice,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
+
+/** Pick a small visual marker for a tool/material line. */
+function toolIcon(tool: string): LucideIcon {
+  const t = tool.toLowerCase();
+  if (/plunger/.test(t)) return CircleDot;
+  if (/auger|snake|cable/.test(t)) return Cable;
+  if (/screwdriver/.test(t)) return Screwdriver;
+  if (/drill/.test(t)) return Drill;
+  if (/wrench|pliers/.test(t)) return Wrench;
+  if (/bucket|pail/.test(t)) return PaintBucket;
+  if (/flashlight|torch|lamp/.test(t)) return Flashlight;
+  if (/glove|hand/.test(t)) return Hand;
+  if (/battery|batteries/.test(t)) return BatteryCharging;
+  if (/plug|outlet|gfci|tester|voltage/.test(t)) return Plug;
+  if (/knife|blade|razor|scraper/.test(t)) return Slice;
+  if (/scissors|cut/.test(t)) return Scissors;
+  if (/brush|paint|primer/.test(t)) return Paintbrush;
+  if (/tape|caulk|sealant|compound|spackle|adhesive/.test(t)) return Layers;
+  if (/vinegar|baking|chemical|cleaner|lubricant|oil|wd-40|silicone/.test(t)) return FlaskConical;
+  if (/water|towel|rag|sponge|cloth/.test(t)) return Droplets;
+  if (/pencil|marker/.test(t)) return Pencil;
+  if (/level|ruler|measure|tape measure/.test(t)) return Ruler;
+  return Wrench;
+}
 
 /**
  * Interactive tools checklist: tap each item as you gather it.
@@ -49,6 +95,7 @@ export default function ToolsChecklist({ tools }: { tools: string[] }) {
       <ul className="tools-grid mt-4 grid gap-2.5 sm:grid-cols-2">
         {tools.map((tool, i) => {
           const isChecked = checked[i];
+          const ToolIcon = toolIcon(tool);
           return (
             <li key={tool}>
               <button
@@ -70,7 +117,13 @@ export default function ToolsChecklist({ tools }: { tools: string[] }) {
                 >
                   {isChecked && <Check size={14} strokeWidth={3} />}
                 </span>
-                <span className={isChecked ? 'line-through opacity-70' : undefined}>{tool}</span>
+                <span
+                  aria-hidden
+                  className="flex h-8 w-8 flex-none items-center justify-center rounded-[4px] border border-linestrong bg-paper2 text-green"
+                >
+                  <ToolIcon size={16} />
+                </span>
+                <span className={`pt-1 ${isChecked ? 'line-through opacity-70' : ''}`}>{tool}</span>
               </button>
             </li>
           );

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BookOpenCheck, ShieldAlert, TriangleAlert, Wrench } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import { guides } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
 
@@ -20,8 +21,10 @@ export default function ContactPage() {
       </h1>
       <p className="mt-4 max-w-3xl text-lg leading-relaxed text-ink2">
         HomeRepairHow is a handbook of step-by-step guides, not a repair service and not a
-        help desk. There is no contact email on this site, and nobody here can diagnose your
-        home or reply to repair questions.
+        help desk. The information here is compiled from manufacturer instructions and official
+        guidance. There is no contact email on this site, and nobody here can help with your
+        specific home, diagnose a problem, do the repair for you, or reply to repair
+        questions.
       </p>
 
       <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-2">
@@ -76,6 +79,8 @@ export default function ContactPage() {
           </Link>
         </section>
       </div>
+
+      <AdSlot unit="box" />
 
       <section
         className="mt-5 flex items-start gap-4 rounded-[6px] border-2 border-danger bg-dangersoft p-5 sm:p-6"

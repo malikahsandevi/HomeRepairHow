@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Printer } from 'lucide-react';
+import { Check, Link2, Printer, Share2 } from 'lucide-react';
 
 export function PrintButton({ className = '' }: { className?: string }) {
   return (
@@ -11,7 +11,8 @@ export function PrintButton({ className = '' }: { className?: string }) {
   );
 }
 
-export function CopyEmailButton({ email }: { email: string }) {
+/** Share / copy-link button for guide articles. */
+export function CopyLinkButton({ className = '' }: { className?: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -19,13 +20,21 @@ export function CopyEmailButton({ email }: { email: string }) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  async function copy() {
+  async function share() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch {
+        // User dismissed the share sheet — fall through to copy.
+      }
+    }
     try {
-      await navigator.clipboard.writeText(email);
+      await navigator.clipboard.writeText(url);
     } catch {
-      // Clipboard blocked — fall back to a temporary textarea.
       const ta = document.createElement('textarea');
-      ta.value = email;
+      ta.value = url;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
@@ -37,9 +46,14 @@ export function CopyEmailButton({ email }: { email: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className="btn-ghost" aria-live="polite">
-      {copied ? <Check size={17} className="text-green" aria-hidden /> : <Copy size={17} aria-hidden />}
-      {copied ? 'Email copied' : 'Copy email'}
+    <button type="button" onClick={share} className={`btn-ghost ${className}`} aria-live="polite">
+      {copied ? (
+        <Check size={17} className="text-green" aria-hidden />
+      ) : (
+        <Share2 size={17} aria-hidden />
+      )}
+      {copied ? 'Link copied' : 'Share this guide'}
+      {!copied && <Link2 size={15} className="text-muted" aria-hidden />}
     </button>
   );
 }

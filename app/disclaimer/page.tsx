@@ -20,9 +20,13 @@ export default function DisclaimerPage() {
       <h2>Not professional advice</h2>
       <p>
         HomeRepairHow is run by {siteConfig.author.name}, a {siteConfig.author.role.toLowerCase()}.{' '}
-        {siteConfig.author.note} Guides are researched from manufacturer and official sources and
-        written as general information. They are not a substitute for a licensed plumber,
-        electrician, contractor, or other qualified professional who can see your home.
+        {siteConfig.author.note} The information here is{' '}
+        <strong>compiled from different sources</strong> — manufacturer instructions and
+        official guidance — and rewritten in our own words as general information. It is not
+        first-hand trade experience. We cannot help with your specific home, diagnose a
+        problem, do a repair for you, or reply to repair questions. These guides are not a
+        substitute for a licensed plumber, electrician, contractor, or other qualified
+        professional who can see your home.
       </p>
 
       <h2>Home repair carries risk</h2>

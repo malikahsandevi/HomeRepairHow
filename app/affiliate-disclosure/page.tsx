@@ -42,8 +42,10 @@ export default function AffiliateDisclosurePage() {
 
       <h2>Advertising</h2>
       <p>
-        Display advertising (such as Google AdSense) is also off in the current build. If ads are
-        enabled later, this page and the Privacy Policy will be updated first.
+        This site also carries display advertising provided by Adsterra. Ads are labeled by
+        the ad network, never appear in the header, hero, or footer, and never change the
+        safety advice in a guide. See the Privacy Policy for how ad cookies work and how to
+        opt out.
       </p>
     </StaticPage>
   );

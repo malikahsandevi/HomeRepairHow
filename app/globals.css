@@ -298,6 +298,153 @@ html[data-theme="dark"] .theme-btn .icon-moon { transform: translate(0, 0) rotat
 .chip-scroll { scrollbar-width: none; }
 .chip-scroll::-webkit-scrollbar { display: none; }
 
+/* ---------- guide diagrams (hand-built SVG, theme-aware) ---------- */
+.guide-visual { display: block; width: 100%; height: auto; }
+.guide-visual .gv-body {
+  fill: var(--card); stroke: var(--ink); stroke-width: 4.5;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.guide-visual .gv-part {
+  fill: var(--paper-2); stroke: var(--ink); stroke-width: 4;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.guide-visual .gv-fix {
+  fill: var(--accent); stroke: var(--ink); stroke-width: 4;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.guide-visual .gv-accent-fill { fill: var(--accent); stroke: var(--ink); stroke-width: 3.5; }
+.guide-visual .gv-water { fill: var(--green-soft); stroke: none; }
+.guide-visual .gv-waterline {
+  stroke: var(--green); stroke-width: 3; stroke-dasharray: 7 6; stroke-linecap: round;
+}
+.guide-visual .gv-line {
+  fill: none; stroke: var(--ink-2); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round;
+}
+.guide-visual .gv-line-strong {
+  fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round;
+}
+.guide-visual .gv-pipe {
+  fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+}
+.guide-visual .gv-handle {
+  fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round;
+}
+.guide-visual .gv-handle-fill { fill: var(--green); stroke: var(--ink); stroke-width: 3.5; }
+.guide-visual .gv-chain {
+  fill: none; stroke: var(--accent-dark); stroke-width: 3;
+  stroke-dasharray: 2 7; stroke-linecap: round;
+}
+.guide-visual .gv-motion {
+  fill: none; stroke: var(--accent); stroke-width: 4;
+  stroke-dasharray: 8 7; stroke-linecap: round;
+}
+.guide-visual .gv-arrow {
+  fill: none; stroke: var(--accent-dark); stroke-width: 4.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.guide-visual .gv-tape { stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.guide-visual .gv-bead {
+  fill: none; stroke: var(--accent); stroke-width: 11; stroke-linecap: round;
+}
+.guide-visual .gv-spray {
+  stroke: var(--green); stroke-width: 3.5; stroke-dasharray: 1 8; stroke-linecap: round;
+}
+.guide-visual .gv-drop { fill: var(--green); }
+.guide-visual .gv-drop-fill { fill: var(--accent); stroke: var(--ink); stroke-width: 3.5; }
+.guide-visual .gv-ghost {
+  fill: none; stroke: var(--muted); stroke-width: 3.5;
+  stroke-dasharray: 7 6; stroke-linejoin: round;
+}
+.guide-visual .gv-stud { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 8 7; }
+.guide-visual .gv-hole { fill: var(--paper-2); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.guide-visual .gv-mesh {
+  fill: var(--accent-soft); fill-opacity: 0.55;
+  stroke: var(--accent-dark); stroke-width: 4; stroke-dasharray: 9 6;
+}
+.guide-visual .gv-meshline { stroke: var(--accent-dark); stroke-width: 1.8; opacity: 0.65; }
+.guide-visual .gv-compound {
+  fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; opacity: 0.8;
+}
+.guide-visual .gv-tile { fill: var(--green-soft); stroke: var(--ink); stroke-width: 4; }
+.guide-visual .gv-panel-inset {
+  fill: var(--paper-2); stroke: var(--line-strong); stroke-width: 3.5;
+}
+.guide-visual .gv-inset {
+  fill: var(--card); stroke: var(--accent-dark); stroke-width: 3.5; stroke-dasharray: 9 6;
+}
+.guide-visual .gv-ring { fill: none; stroke: var(--line-strong); stroke-width: 3.5; }
+.guide-visual .gv-vent {
+  fill: none; stroke: var(--muted); stroke-width: 6; stroke-linecap: round;
+}
+.guide-visual .gv-slot { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.guide-visual .gv-button-dark { fill: var(--ink); stroke: var(--ink); stroke-width: 3.5; }
+.guide-visual .gv-light { fill: var(--green); stroke: var(--ink); stroke-width: 3; }
+.guide-visual .gv-label {
+  font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; fill: var(--ink-2);
+}
+.guide-visual .gv-leader {
+  stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 4 4;
+}
+.guide-visual .gv-dot { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+.guide-visual .gv-button-label {
+  font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; fill: var(--on-accent);
+}
+.guide-visual .gv-button-label.light { fill: var(--paper); }
+.guide-visual .gv-mini-label {
+  font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: var(--ink-2);
+}
+.guide-visual .gv-mini-label.strong { font-weight: 800; fill: var(--accent-dark); }
+
+/* ---------- Adsterra slots: invisible until filled ---------- */
+.ad-slot {
+  height: 0;
+  overflow: hidden;
+  margin: 0 auto;
+  max-width: 100%;
+  text-align: center;
+}
+.ad-slot.filled {
+  height: auto;
+  margin: 1.75rem auto;
+}
+.ad-slot > * {
+  max-width: 100% !important;
+  margin-inline: auto !important;
+}
+.ad-slot iframe,
+.ad-slot img,
+.ad-slot table,
+.ad-slot ins {
+  max-width: 100% !important;
+}
+.ad-slot--leaderboard { width: min(728px, 100%); }
+.ad-slot--native { width: 100%; }
+.ad-slot--box { width: min(336px, 100%); }
+.ad-slot--railLeft,
+.ad-slot--railRight { width: 160px; }
+.ad-slot--railLeft.filled,
+.ad-slot--railRight.filled { margin: 0; }
+
+/* Sticky rails: wide desktop only, inside the content zone */
+.ad-rail { display: none; }
+@media (min-width: 1600px) {
+  .ad-rail {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 160px;
+    z-index: 20;
+  }
+  .ad-rail--left { left: calc(50% - 38rem - 184px); }
+  .ad-rail--right { right: calc(50% - 38rem - 184px); }
+  .ad-rail-sticky { position: sticky; top: 6rem; }
+}
+
 /* Static-page prose inside the full-width panel */
 .prose-body { color: var(--ink-2); }
 .prose-body > *:first-child { margin-top: 0; }
@@ -386,7 +533,8 @@ html[data-theme="dark"] .theme-btn .icon-moon { transform: translate(0, 0) rotat
   }
 
   body { background: #fff; color: #1d2b23; font-size: 11pt; }
-  .no-print, header.site-header, footer.site-footer { display: none !important; }
+  .no-print, header.site-header, footer.site-footer,
+  .ad-slot, .ad-rail { display: none !important; }
 
 
   .wrap { max-width: none; padding-inline: 14mm; }

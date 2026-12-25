@@ -18,6 +18,16 @@ export default function AboutPage() {
       title="About HomeRepairHow"
       intro="HomeRepairHow is a handbook of step-by-step guides for small home repairs — the jobs US homeowners and renters can do safely with basic tools. It is a guide site, not a repair service: we do not book jobs or send anyone to your home."
     >
+      <h2>Compiled information, honestly labeled</h2>
+      <p>
+        The information on this site is <strong>compiled from different sources</strong> —
+        manufacturer instructions and official guidance — and rewritten in our own words, with
+        the sources linked on every guide. It is collected information, not first-hand trade
+        experience: we have not done these repairs for you, and we cannot help with your
+        specific home, diagnose a problem, or offer a repair service. What we can do is put
+        the steps, the safety warnings, and the stop conditions in one clear place.
+      </p>
+
       <h2>Who runs this site</h2>
       <p>
         HomeRepairHow is run by {siteConfig.author.name}, a {siteConfig.author.role.toLowerCase()}.
@@ -55,16 +65,17 @@ export default function AboutPage() {
       </ul>
       <p>
         Read the full <Link href="/editorial-policy/">Editorial Policy</Link> for how guides are
-        written, sourced, and reviewed. If you spot an error, please{' '}
-        <Link href="/contact/">tell us</Link> — safety-related corrections are fixed first.
+        written, sourced, and reviewed. This site has no contact inbox and cannot reply to
+        repair questions — see <Link href="/contact/">why</Link>.
       </p>
 
       <h2>What this site does not do</h2>
       <p>
         We do not teach wiring work, gas line work, or structural changes, and we never tell
         readers to work on live circuits, gas lines, or load-bearing walls. Those jobs belong to
-        licensed professionals. Our guides are general information, not professional advice for
-        your specific home — see the <Link href="/disclaimer/">Disclaimer</Link>.
+        licensed professionals. We cannot advise on, diagnose, or fix your specific home. Our
+        guides are general information compiled from the sources cited on each page, not
+        professional advice — see the <Link href="/disclaimer/">Disclaimer</Link>.
       </p>
     </StaticPage>
   );

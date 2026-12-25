@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Hammer, Menu, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import { HeaderAccount } from '@/lib/auth';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories } from '@/lib/guides';
 
@@ -69,7 +70,7 @@ export default function Header() {
             <Hammer size={20} strokeWidth={2.2} aria-hidden />
           </span>
           <span className="min-w-0 leading-none">
-            <span className="block font-display text-[1.12rem] font-bold tracking-tight whitespace-nowrap text-ink min-[420px]:text-[1.35rem]">
+            <span className="block font-display text-[0.98rem] font-bold tracking-tight whitespace-nowrap text-ink min-[420px]:text-[1.35rem]">
               HomeRepair<span className="text-accentdark">How</span>
             </span>
             <span className="spec mt-1 hidden text-muted min-[420px]:block">
@@ -94,6 +95,7 @@ export default function Header() {
         </nav>
 
         <div className="flex flex-none items-center gap-2.5">
+          <HeaderAccount />
           <ThemeToggle />
           <button
             type="button"

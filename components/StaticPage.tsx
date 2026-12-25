@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShieldAlert } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -57,6 +58,7 @@ export default function StaticPage({
         </aside>
         <div className="prose-body min-w-0 p-5 leading-relaxed sm:p-8">{children}</div>
       </div>
+      <AdSlot unit="native" />
     </div>
   );
 }

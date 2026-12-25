@@ -9,7 +9,9 @@ import {
   PhoneCall,
   ShieldAlert,
 } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import GuideFinder from '@/components/GuideFinder';
+import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
 import { DifficultyMeter, formatDate, formatDateShort } from '@/components/GuideRow';
@@ -78,49 +80,41 @@ export default function HomePage() {
             </dl>
           </div>
 
-          <div className="panel relative min-w-0 p-6 sm:p-7">
-            <span className="stamp absolute -top-3.5 right-5 bg-card text-green">
+          <figure className="panel relative m-0 min-w-0 overflow-hidden">
+            <span className="stamp absolute top-4 right-4 z-10 bg-card text-green">
               Inside this manual
             </span>
-            <p className="spec text-muted">Contents by chapter</p>
-            <ul className="mt-4 divide-y divide-dashed divide-line">
-              {categories.map((c, i) => {
-                const Icon = categoryIcons[c.slug];
-                return (
-                  <li key={c.slug}>
-                    <Link
-                      href={`/category/${c.slug}/`}
-                      className="group flex items-center gap-3.5 py-3.5 no-underline"
-                    >
-                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[4px] border border-linestrong bg-greensoft text-green">
-                        <Icon size={18} aria-hidden />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="spec block text-muted">
-                          Chapter {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <span className="block font-display text-lg leading-snug font-semibold text-ink group-hover:text-accentdark">
-                          {c.name} guides
-                        </span>
-                      </span>
-                      <span className="spec hidden flex-none text-muted min-[420px]:block">
-                        {guidesInCategory(c.slug).length} guides
-                      </span>
-                      <ArrowRight size={17} className="row-arrow flex-none text-muted" aria-hidden />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <hr className="cutline my-4" />
-            <p className="flex items-start gap-2 text-sm leading-relaxed text-ink2">
-              <BookOpenCheck size={17} className="mt-0.5 flex-none text-green" aria-hidden />
-              <span>
-                Every guide is researched from manufacturer instructions and official guidance,
-                with its sources listed on the page.
-              </span>
-            </p>
-          </div>
+            <div className="dotgrid bg-paper2 px-4 pt-5 sm:px-6">
+              <GuideVisual slug="fix-a-running-toilet" />
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed border-linestrong px-5 py-3">
+              <span className="spec text-muted">Fig. 01 — Inside a toilet tank</span>
+              <Link
+                href="/guides/fix-a-running-toilet/"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
+              >
+                Open the guide <ArrowRight size={15} aria-hidden />
+              </Link>
+            </figcaption>
+            <div className="grid grid-cols-3 divide-x divide-dashed divide-linestrong border-t border-dashed border-linestrong">
+              {[
+                ['unclog-a-sink-drain', 'Sink drain'],
+                ['reset-a-gfci-outlet', 'GFCI outlet'],
+                ['replace-a-smoke-alarm-battery', 'Smoke alarm'],
+              ].map(([slug, label]) => (
+                <Link
+                  key={slug}
+                  href={`/guides/${slug}/`}
+                  className="group block bg-card px-2.5 pt-2.5 pb-2 no-underline transition-colors hover:bg-accentsoft"
+                >
+                  <GuideVisual slug={slug} variant="thumb" decorative />
+                  <span className="spec mt-1 block text-center text-muted group-hover:text-accentdark">
+                    {label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -133,6 +127,10 @@ export default function HomePage() {
             count: guidesInCategory(c.slug).length,
           }))}
         />
+      </div>
+
+      <div className="wrap">
+        <AdSlot unit="leaderboard" />
       </div>
 
       {/* Featured guide spread */}
@@ -161,7 +159,13 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="border-t border-dashed border-linestrong bg-paper2 p-6 sm:p-8 lg:border-t-0 lg:border-l">
-            <p className="spec text-muted">First steps in the guide</p>
+            <figure className="dotgrid m-0 overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-card px-3 pt-3">
+              <GuideVisual slug={featured.slug} />
+              <figcaption className="spec border-t border-dashed border-linestrong px-2 py-2.5 text-muted">
+                Fig. 01 — Know the parts before you touch anything
+              </figcaption>
+            </figure>
+            <p className="spec mt-6 text-muted">First steps in the guide</p>
             <ol className="mt-4 space-y-4">
               {featured.steps.slice(0, 3).map((step, i) => (
                 <li key={step.heading} className="flex gap-4">
@@ -185,6 +189,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="wrap">
+        <AdSlot unit="native" />
+      </div>
 
       {/* How every guide works */}
       <section className="wrap mt-14" aria-label="How every guide works">
@@ -232,6 +240,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="wrap">
+        <AdSlot unit="box" />
+      </div>
+
       {/* Chapters ledger */}
       <section className="wrap mt-14" aria-label="Guide chapters">
         <p className="spec text-accentdark">Chapters</p>
@@ -255,6 +267,13 @@ export default function HomePage() {
                     </Link>
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
+                  <Link
+                    href={`/category/${c.slug}/`}
+                    aria-label={`${c.name} guides`}
+                    className="dotgrid mt-4 block overflow-hidden rounded-[5px] border-[1.5px] border-ink bg-paper2"
+                  >
+                    <GuideVisual slug={list[0].slug} variant="thumb" decorative />
+                  </Link>
                 </div>
                 <ul className="divide-y divide-dashed divide-line self-start">
                   {list.map((g) => (
@@ -292,14 +311,18 @@ export default function HomePage() {
               Sourced guides, honest author
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-90">
-              {siteConfig.author.note} So every guide is limited to low-risk jobs, researched from
-              manufacturer and official sources, dated, and reviewed at least every 12 months.
+              These guides are compiled from manufacturer instructions and official guidance —
+              collected information, written in our own words, with sources linked on every
+              page. {siteConfig.author.note} We cannot help with your specific home, diagnose a
+              problem, or do the repair for you: this site is general information only, limited
+              to low-risk jobs and reviewed at least every 12 months.
             </p>
           </div>
           <ul className="space-y-2 text-sm opacity-90">
             <li className="flex gap-2">
               <CalendarCheck size={16} className="mt-0.5 flex-none" aria-hidden />
-              Last-reviewed date on every guide
+              Content verified against manufacturer and official sources, with the reviewed
+              date on every guide
             </li>
             <li className="flex gap-2">
               <BookOpenCheck size={16} className="mt-0.5 flex-none" aria-hidden />

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Fraunces, IBM_Plex_Mono, Inter } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { AdRails } from '@/components/AdSlot';
+import { AuthProvider } from '@/lib/auth';
 import { siteConfig } from '@/lib/site-config';
 import './globals.css';
 
@@ -41,11 +43,6 @@ export const metadata: Metadata = {
     url: '/',
   },
   icons: { icon: '/favicon.svg' },
-  // AdSense / analytics: OFF by default in lib/site-config.ts.
-  // While disabled, no ad or analytics script is rendered anywhere.
-  ...(siteConfig.ads.adsEnabled && siteConfig.ads.adsensePublisherId
-    ? { other: { 'google-adsense-account': siteConfig.ads.adsensePublisherId } }
-    : {}),
 };
 
 // Set the theme before first paint: saved choice wins, otherwise the
@@ -53,7 +50,6 @@ export const metadata: Metadata = {
 const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const adsOn = siteConfig.ads.adsEnabled && siteConfig.ads.adsensePublisherId;
   const analyticsOn = siteConfig.analytics.enabled && siteConfig.analytics.measurementId;
   return (
     <html
@@ -66,16 +62,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        {adsOn ? (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.ads.adsensePublisherId}`}
-            crossOrigin="anonymous"
-          />
-        ) : null}
+        <AuthProvider>
+          <Header />
+          <main className="relative">
+            <AdRails />
+            {children}
+          </main>
+          <Footer />
+        </AuthProvider>
         {analyticsOn ? (
           <>
             <script

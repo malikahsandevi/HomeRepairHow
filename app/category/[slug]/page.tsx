@@ -2,7 +2,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowRight, ChevronRight } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import GuideRow from '@/components/GuideRow';
+import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, getCategory, guidesInCategory } from '@/lib/guides';
@@ -67,8 +69,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       </nav>
 
       <div className="dotgrid mt-6 rounded-[6px] border-[1.5px] border-ink bg-card p-6 sm:p-8" style={{ boxShadow: 'var(--hard-shadow)' }}>
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div className="min-w-0 max-w-2xl">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="min-w-0">
             <p className="spec text-accentdark">
               Chapter {String(chapterNo).padStart(2, '0')} · {list.length} guides
             </p>
@@ -81,9 +83,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
               checklist, numbered steps, and clear stop conditions on every page.
             </p>
           </div>
-          <span className="flex h-20 w-20 flex-none items-center justify-center rounded-[6px] border-[1.5px] border-ink bg-greensoft text-green" style={{ boxShadow: 'var(--hard-shadow-sm)' }}>
-            <Icon size={38} aria-hidden />
-          </span>
+          <figure className="dotgrid m-0 overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-paper2 px-3 pt-3">
+            <GuideVisual slug={list[0].slug} />
+            <figcaption className="spec flex items-center gap-2 border-t border-dashed border-linestrong px-2 py-2.5 text-muted">
+              <Icon size={14} className="flex-none text-green" aria-hidden />
+              From this chapter: {list[0].title.replace('How to ', '')}
+            </figcaption>
+          </figure>
         </div>
       </div>
 
@@ -96,6 +102,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         ))}
       </div>
 
+      <AdSlot unit="leaderboard" />
+
       <section className="mt-12" aria-label="Other chapters">
         <p className="spec text-accentdark">Other chapters</p>
         <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Keep browsing the manual</h2>
@@ -106,8 +114,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
               <Link
                 key={c.slug}
                 href={`/category/${c.slug}/`}
-                className="panel-soft group p-5 no-underline transition-colors hover:bg-accentsoft"
+                className="panel-soft group overflow-hidden no-underline transition-colors hover:bg-accentsoft"
               >
+                <span className="dotgrid block border-b border-dashed border-linestrong bg-paper2 px-6 pt-3">
+                  <GuideVisual slug={guidesInCategory(c.slug)[0].slug} variant="thumb" decorative />
+                </span>
+                <span className="block p-5">
                 <span className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-linestrong bg-greensoft text-green">
                     <OtherIcon size={18} aria-hidden />
@@ -117,6 +129,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                 <span className="mt-3 flex items-center justify-between gap-3 font-display text-xl font-semibold text-ink group-hover:text-accentdark">
                   {c.name}
                   <ArrowRight size={17} className="row-arrow flex-none text-muted" aria-hidden />
+                </span>
                 </span>
               </Link>
             );

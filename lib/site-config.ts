@@ -37,12 +37,25 @@ export const siteConfig = {
   jurisdiction: '',
 
   ads: {
-    // AdSense stays OFF until the owner confirms approval. While
-    // adsEnabled is false, no ad script is loaded anywhere on the site.
-    // TODO(owner): after AdSense approval, set adsEnabled: true and put
-    // your publisher ID below (format: ca-pub-XXXXXXXXXXXXXXXX).
-    adsEnabled: false,
-    adsensePublisherId: '', // placeholder — empty until approved
+    // Adsterra display ads (owner's order, 2026-12-25). Paste each
+    // unit's code from the Adsterra dashboard into the matching slot
+    // below and set enabled: true. Nothing renders while disabled or
+    // while a code is empty — slots are invisible until an ad fills.
+    // Per-screen sizes: create each banner size as its own Adsterra
+    // unit (mobile 320x50, tablet 468x60, desktop 728x90 for the
+    // leaderboard; box 300x250; rails 160x600 / 160x300 desktop only)
+    // and paste the code for that screen. Native units are responsive
+    // — the same code can go in all three sizes.
+    adsterra: {
+      enabled: false,
+      units: {
+        leaderboard: { mobile: '', tablet: '', desktop: '' },
+        native: { mobile: '', tablet: '', desktop: '' },
+        box: { mobile: '', tablet: '', desktop: '' },
+        railLeft: { mobile: '', tablet: '', desktop: '' },
+        railRight: { mobile: '', tablet: '', desktop: '' },
+      },
+    },
   },
 
   analytics: {

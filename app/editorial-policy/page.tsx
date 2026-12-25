@@ -21,8 +21,21 @@ export default function EditorialPolicyPage() {
       <p>
         Guides are researched and written by {siteConfig.author.name}, a{' '}
         {siteConfig.author.role.toLowerCase()}. {siteConfig.author.note} We state this plainly so
-        readers can judge the content for what it is: carefully researched general guidance, not
-        the advice of a licensed tradesperson.
+        readers can judge the content for what it is: information{' '}
+        <strong>compiled from different sources</strong> — manufacturer instructions and
+        official guidance — rewritten in our own words. It is not first-hand trade experience,
+        not the advice of a licensed tradesperson, and not help for your specific home: we
+        cannot diagnose your problem, do the repair, or reply to repair questions.
+      </p>
+
+      <h2>Content verified — what that means here</h2>
+      <p>
+        Every guide carries a <strong>Source-verified</strong> badge. It means the content was
+        verified against manufacturer instructions and official guidance, with the sources
+        linked on the guide and the reviewed date shown at the top. It does{' '}
+        <strong>not</strong> mean we personally tested the repair or hold trade experience —
+        this site compiles information from those sources and cannot help with your specific
+        home.
       </p>
 
       <h2>How a guide is made</h2>
@@ -60,10 +73,11 @@ export default function EditorialPolicyPage() {
 
       <h2>Corrections</h2>
       <p>
-Guides are reviewed on the schedule above and corrected when a
-        manufacturer or official source changes. Because this site offers guides only, it
-        cannot answer questions about a specific home — when in doubt, follow your product
-        manual or hire a licensed professional.      </p>
+        Guides are reviewed on the schedule above and corrected when a manufacturer or official
+        source changes. Because this site offers compiled guides only, it cannot answer
+        questions about a specific home — when in doubt, follow your product manual or hire a
+        licensed professional.
+      </p>
     </StaticPage>
   );
 }
