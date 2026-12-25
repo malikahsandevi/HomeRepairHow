@@ -74,11 +74,53 @@ export default function BlogIndexPage() {
         </figure>
       </div>
 
+      <AdSlot unit="leaderboard" />
+
       <div className="mt-9">
         <BlogFinder />
       </div>
 
       <AdSlot unit="native" />
+
+      <section
+        className="mt-12 rounded-[6px] border-[1.5px] border-ink p-6 sm:p-8"
+        style={{ background: 'var(--green-panel)', color: 'var(--on-green)', boxShadow: 'var(--hard-shadow)' }}
+        aria-label="Full guides"
+      >
+        <p className="spec opacity-70">Need the full fix?</p>
+        <h2 className="mt-1.5 font-display text-2xl font-semibold sm:text-3xl">
+          Tips explain the symptom. Guides walk the whole job.
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-90">
+          Every tip links to its full step-by-step guide with safety warning, tools
+          checklist, diagnosis table, and clear stop conditions.
+        </p>
+        <Link href="/#guide-index" className="btn-primary mt-5">
+          Browse all guides <ArrowRight size={16} aria-hidden />
+        </Link>
+      </section>
+
+      <AdSlot unit="box" />
+
+      <section className="panel mt-12 p-6 sm:p-8" aria-label="How tips are checked">
+        <p className="spec text-accentdark">Researched, not guessed</p>
+        <h2 className="mt-1.5 font-display text-2xl font-semibold text-ink">
+          Source-verified, honestly labeled
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+          These tips are compiled from manufacturer instructions and official guidance,
+          written in our own words with sources linked on every page. General information
+          only — nobody here can diagnose or fix your specific home.
+        </p>
+        <Link
+          href="/editorial-policy/"
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
+        >
+          How content is verified <ArrowRight size={15} aria-hidden />
+        </Link>
+      </section>
+
+      <AdSlot unit="leaderboard2" />
     </div>
   );
 }

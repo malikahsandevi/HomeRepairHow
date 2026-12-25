@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import {
   ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpenCheck,
@@ -248,7 +249,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               {post.tips.map((tip, i) => {
                 const cue = ACTION_CUE[tip.action];
                 return (
-                  <li key={tip.heading} className="relative flex gap-3.5 sm:gap-4">
+                  <Fragment key={tip.heading}>
+                  <li className="relative flex gap-3.5 sm:gap-4">
                     {i < post.tips.length - 1 && (
                       <span
                         aria-hidden
@@ -288,6 +290,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                       </div>
                     </div>
                   </li>
+                  {i === 2 && (
+                    <li aria-hidden className="list-none">
+                      <AdSlot unit="box2" />
+                    </li>
+                  )}
+                  </Fragment>
                 );
               })}
             </ol>
@@ -417,6 +425,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
       </div>
+
+      <AdSlot unit="leaderboard2" />
 
       {guide && (
         <section className="mt-12" aria-label="Related full guide">

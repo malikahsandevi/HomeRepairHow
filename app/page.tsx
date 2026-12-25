@@ -430,6 +430,10 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="wrap">
+        <AdSlot unit="box2" />
+      </div>
+
       {/* Latest repair tips */}
       <section className="wrap mt-14" aria-label="Latest repair tips">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -452,6 +456,10 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <div className="wrap">
+        <AdSlot unit="leaderboard2" />
+      </div>
 
       {/* Trust / editorial strip */}
       <section className="wrap mt-14" aria-label="How guides are checked">

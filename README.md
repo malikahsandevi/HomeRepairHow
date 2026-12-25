@@ -133,6 +133,17 @@ adult ads OFF, no popunder. Codes are in `lib/site-config.ts` ->
 Banner invoke host: `https://bauval.org/22/<key>`; native:
 `https://bauval.org/21/<key>` + container div. Never click your own ads.
 
+**Density (owner order 2026-12-25, 4-7 ads per page):** home / guide /
+blog post = 5 in-content slots; category / blog index / static pages = 4;
+404 = 2; profile = none. Wide desktop (>=1600px) adds the 2 rails
+(7 / 6 total). Native appears once per page (fixed container id);
+leaderboard and box each appear at most twice. The second slots
+(`leaderboard2`, `box2` in config) currently fall back to the primary
+unit codes — banner injections are serialized page-wide so repeat
+slots inject independently, but for guaranteed independent fill create
+unique second units in Adsterra (320x50, 468x60, 728x90, 300x250) and
+paste their codes into `leaderboard2` / `box2`.
+
 ## Cache system + loading design
 
 Everything loads to the reader's browser cache — nothing reader-side

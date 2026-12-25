@@ -552,6 +552,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           )}
 
           {/* 4. Tools and materials */}
+          <AdSlot unit="box2" />
+
           <section data-section="tools" id="tools" className="mt-10 scroll-mt-24">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <SectionTitle n="03">Tools and materials</SectionTitle>
@@ -709,6 +711,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 10. FAQ */}
+          <AdSlot unit="leaderboard2" />
+
           <section data-section="faq" id="faq" className="no-print mt-10 scroll-mt-24">
             <SectionTitle n="08">Frequently asked questions</SectionTitle>
             <div className="mt-4">

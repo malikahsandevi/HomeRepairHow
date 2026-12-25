@@ -67,6 +67,12 @@ export const siteConfig = {
           tablet: "<script>atOptions={'key':'7bd59187fe49a8280c0a46267046cb99','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/7bd59187fe49a8280c0a46267046cb99\"></script>",
           desktop: "<script>atOptions={'key':'7bd59187fe49a8280c0a46267046cb99','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/7bd59187fe49a8280c0a46267046cb99\"></script>",
         },
+        // Repeat slots (ads density 4-7 per page, 2026-12-25). Empty
+        // = fall back to the primary leaderboard/box code. Create
+        // unique second units in Adsterra and paste here for
+        // guaranteed independent fill on every slot.
+        leaderboard2: { mobile: '', tablet: '', desktop: '' },
+        box2: { mobile: '', tablet: '', desktop: '' },
         railLeft: {
           mobile: '',
           tablet: '',

@@ -429,9 +429,9 @@ html[data-theme="dark"] .theme-btn .icon-moon { transform: translate(0, 0) rotat
 .ad-slot ins {
   max-width: 100% !important;
 }
-.ad-slot--leaderboard { width: min(728px, 100%); }
+.ad-slot--leaderboard, .ad-slot--leaderboard2 { width: min(728px, 100%); }
 .ad-slot--native { width: 100%; }
-.ad-slot--box { width: min(336px, 100%); }
+.ad-slot--box, .ad-slot--box2 { width: min(336px, 100%); }
 .ad-slot--railLeft,
 .ad-slot--railRight { width: 160px; }
 .ad-slot--railLeft.filled,

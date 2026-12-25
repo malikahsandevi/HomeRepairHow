@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import GuideRow from '@/components/GuideRow';
+import { BlogCard } from '@/components/BlogFinder';
+import { blogPosts, type BlogCategory } from '@/lib/blog';
 import GuideVisual from '@/components/GuideVisual';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
@@ -46,6 +48,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const chapterNo = chapters.findIndex((c) => c.slug === category.slug) + 1;
   const Icon = categoryIcons[category.slug];
   const others = chapters.filter((c) => c.slug !== category.slug);
+  const blogCategory: Record<string, BlogCategory> = {
+    plumbing: 'Plumbing',
+    'walls-and-drywall': 'Walls & Paint',
+    'doors-and-hardware': 'Doors & Hardware',
+    electrical: 'Electrical & Safety',
+  };
+  const tips = blogPosts.filter((post) => post.category === blogCategory[category.slug]).slice(0, 3);
 
   return (
     <div className="wrap py-8 sm:py-10">
@@ -142,6 +151,40 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           })}
         </div>
       </section>
+
+      <AdSlot unit="box" />
+
+      <section className="mt-12" aria-label="Related repair tips">
+        <p className="spec text-accentdark">Short reads</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+          {category.name} repair tips
+        </h2>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {tips.map((post) => (
+            <BlogCard key={post.slug} post={post} index={blogPosts.indexOf(post)} />
+          ))}
+        </div>
+      </section>
+
+      <AdSlot unit="native" />
+
+      <section
+        className="mt-12 rounded-[6px] border-[1.5px] border-ink p-6 sm:p-8"
+        style={{ background: 'var(--green-panel)', color: 'var(--on-green)' }}
+        aria-label="Safety promise"
+      >
+        <p className="spec opacity-70">Safety first, every chapter</p>
+        <h2 className="mt-1.5 font-display text-2xl font-semibold sm:text-3xl">
+          Know when to stop and call a pro
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed opacity-90">
+          Every guide in this chapter starts with its safety warning and names the exact
+          point where the job stops being DIY. Compiled from manufacturer and official
+          sources — general information only, not personal advice.
+        </p>
+      </section>
+
+      <AdSlot unit="leaderboard2" />
     </div>
   );
 }

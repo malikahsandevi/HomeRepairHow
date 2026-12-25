@@ -3,7 +3,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '@/lib/site-config';
 
-export type AdUnit = 'leaderboard' | 'native' | 'box' | 'railLeft' | 'railRight';
+export type AdUnit =
+  | 'leaderboard'
+  | 'leaderboard2'
+  | 'native'
+  | 'box'
+  | 'box2'
+  | 'railLeft'
+  | 'railRight';
+
+// Banner units read the global `atOptions` when their invoke script
+// loads, so two banners injecting at once can steal each other's
+// options. Serialize banner injections page-wide: one at a time,
+// waiting for its iframe (or a short timeout) before the next.
+let bannerQueue: Promise<void> = Promise.resolve();
+function enqueueBanner(task: () => Promise<void>) {
+  bannerQueue = bannerQueue.then(task, task);
+  return bannerQueue;
+}
 type ScreenSize = 'mobile' | 'tablet' | 'desktop';
 
 function screenSize(): ScreenSize {
@@ -27,7 +44,15 @@ export default function AdSlot({ unit, className = '' }: { unit: AdUnit; classNa
   const injected = useRef(false);
   const [filled, setFilled] = useState(false);
   const { enabled, units } = siteConfig.ads.adsterra;
-  const codes = units[unit] as Record<ScreenSize, string>;
+  // Second slots fall back to the primary unit's code until unique
+  // repeat units are created in Adsterra and pasted into config.
+  const fallback =
+    unit === 'leaderboard2' ? units.leaderboard : unit === 'box2' ? units.box : null;
+  const own = units[unit] as Record<ScreenSize, string>;
+  const codes = (own.mobile || own.tablet || own.desktop ? own : fallback ?? own) as Record<
+    ScreenSize,
+    string
+  >;
   const hasAnyCode = Boolean(codes.mobile || codes.tablet || codes.desktop);
 
   useEffect(() => {
@@ -50,18 +75,18 @@ export default function AdSlot({ unit, className = '' }: { unit: AdUnit; classNa
       }
     };
 
-    const inject = () => {
-      if (injected.current) return;
+    const doInject = (): Promise<void> => {
+      if (injected.current) return Promise.resolve();
       // Rails only exist on wide desktop; never load them below that.
       if (
         (unit === 'railLeft' || unit === 'railRight') &&
         !window.matchMedia('(min-width: 1600px)').matches
       ) {
-        return;
+        return Promise.resolve();
       }
       injected.current = true;
       const code = codes[screenSize()] || codes.desktop || codes.tablet || codes.mobile;
-      if (!code) return;
+      if (!code) return Promise.resolve();
       // Inject markup, recreating <script> tags so they execute in order
       // (Adsterra units are an atOptions script + an invoke.js script).
       const template = document.createElement('template');
@@ -86,6 +111,26 @@ export default function AdSlot({ unit, className = '' }: { unit: AdUnit; classNa
         checkFill();
       }, 30000);
       checkFill();
+      // Resolve once this banner's iframe lands (or after 2.5s) so the
+      // next queued banner can safely set its own atOptions.
+      return new Promise<void>((resolve) => {
+        const started = Date.now();
+        const wait = setInterval(() => {
+          if (el.querySelector('iframe') || Date.now() - started > 2500) {
+            clearInterval(wait);
+            resolve();
+          }
+        }, 100);
+      });
+    };
+
+    const inject = () => {
+      if (injected.current) return;
+      if (unit === 'native') {
+        void doInject();
+      } else {
+        void enqueueBanner(doInject);
+      }
     };
 
     observer = new IntersectionObserver(

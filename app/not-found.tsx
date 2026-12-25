@@ -86,6 +86,8 @@ export default function NotFound() {
         </div>
       </div>
 
+      <AdSlot unit="leaderboard" />
+
       <section className="mt-10" aria-label="Popular guides">
         <p className="spec text-accentdark">Pages that do exist</p>
         <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
