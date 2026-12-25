@@ -11,7 +11,12 @@ export default function ThemeToggle() {
   function toggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    // Freeze transitions so all colors swap together, not one by one.
+    root.classList.add('theme-switching');
     root.dataset.theme = next;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    });
     try {
       localStorage.setItem('hrh-theme', next);
     } catch {

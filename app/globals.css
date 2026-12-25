@@ -107,6 +107,14 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Theme switch: every color changes at the same instant — no
+   element-by-element color transitions during the swap. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 a { color: inherit; }
 button { font: inherit; cursor: pointer; }
 input { font: inherit; }
