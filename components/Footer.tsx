@@ -14,7 +14,7 @@ export default function Footer() {
       className="site-footer mt-20 border-t-[1.5px] border-ink"
       style={{ background: 'var(--green-panel)', color: 'var(--on-green)' }}
     >
-      <div className="wrap grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="wrap grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr] md:gap-8 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2.5">
             <span
