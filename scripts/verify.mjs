@@ -1,0 +1,181 @@
+/**
+ * HomeRepairHow verification battery.
+ * Crawls the static export in out/ and checks:
+ *  - every internal link resolves to a real file
+ *  - no orphan pages (every page except 404 is in sitemap.xml)
+ *  - unique <title> and meta description per page
+ *  - exactly one <h1> per page
+ *  - canonical tag on every page, matching the SITE_URL placeholder
+ *  - each guide has all 11 template sections in order
+ *  - each guide has >= 2 external source links
+ *  - every JSON-LD block parses as valid JSON
+ *  - robots.txt + sitemap.xml present and consistent
+ *  - no ad/analytics scripts while disabled
+ *  - page weight report
+ * Run after `npm run build`:  npm run verify
+ */
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const OUT = new URL('../out', import.meta.url).pathname;
+const SITE_URL = 'https://homerepairhow.example.com';
+const SECTION_ORDER = [
+  'title', 'safety', 'short-answer', 'tools', 'time-difficulty', 'steps',
+  'call-professional', 'common-mistakes', 'sources', 'affiliate-disclosure', 'faq',
+];
+
+function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    return e.isDirectory() ? walk(p) : [p];
+  });
+}
+
+const allFiles = walk(OUT);
+const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+const failures = [];
+const notes = [];
+const fail = (msg) => failures.push(msg);
+
+function routeOf(file) {
+  let r = '/' + relative(OUT, file).replace(/\\/g, '/');
+  if (r.endsWith('/index.html')) r = r.slice(0, -'index.html'.length);
+  return r;
+}
+const routes = new Map(htmlFiles.map((f) => [routeOf(f), f]));
+
+function resolveInternal(href) {
+  const clean = href.split('#')[0].split('?')[0];
+  if (!clean) return true;
+  const candidates = [
+    join(OUT, clean),
+    join(OUT, clean, 'index.html'),
+    join(OUT, clean.replace(/\/$/, '') + '.html'),
+  ];
+  return candidates.some((c) => existsSync(c) && statSync(c).isFile());
+}
+
+const titles = new Map();
+const descriptions = new Map();
+let internalLinks = 0;
+let jsonLdBlocks = 0;
+const guideSources = new Map();
+const pageWeights = [];
+
+const NOT_FOUND_ROUTES = new Set(['/404.html', '/404/', '/_not-found/']);
+for (const [route, file] of routes) {
+  const isNotFound = NOT_FOUND_ROUTES.has(route);
+  const html = readFileSync(file, 'utf8');
+  pageWeights.push({ route, kb: Math.round(statSync(file).size / 1024) });
+
+  // title / description uniqueness
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
+  if (!title) fail(`${route}: missing <title>`);
+  else if (!isNotFound && titles.has(title)) fail(`${route}: duplicate title "${title}" (also ${titles.get(title)})`);
+  else if (!isNotFound) titles.set(title, route);
+
+  const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+  if (!desc) fail(`${route}: missing meta description`);
+  else if (!isNotFound && descriptions.has(desc)) fail(`${route}: duplicate meta description (also ${descriptions.get(desc)})`);
+  else if (!isNotFound) descriptions.set(desc, route);
+
+  // one H1
+  const h1s = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1s !== 1) fail(`${route}: expected exactly 1 <h1>, found ${h1s}`);
+
+  // canonical (404 is exempt — Next does not emit one for not-found)
+  if (!isNotFound) {
+    const canonical = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+    if (!canonical) fail(`${route}: missing canonical tag`);
+    else if (!canonical.startsWith(SITE_URL)) fail(`${route}: canonical ${canonical} does not start with ${SITE_URL}`);
+    else if (canonical !== SITE_URL + route) fail(`${route}: canonical ${canonical} != ${SITE_URL + route}`);
+  }
+
+  // internal links resolve
+  for (const m of html.matchAll(/href="(\/[^"]*)"/g)) {
+    internalLinks++;
+    if (!resolveInternal(m[1])) fail(`${route}: broken internal link ${m[1]}`);
+  }
+
+  // JSON-LD parses
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    jsonLdBlocks++;
+    try {
+      JSON.parse(m[1]);
+    } catch {
+      fail(`${route}: invalid JSON-LD block`);
+    }
+  }
+
+  // no ad / analytics scripts while disabled
+  if (/adsbygoogle|googletagmanager|google-analytics|gtag\(/.test(html)) {
+    fail(`${route}: ad/analytics script present while disabled`);
+  }
+
+  // guide template checks
+  if (route.startsWith('/guides/')) {
+    const sections = [...html.matchAll(/data-section="([^"]+)"/g)].map((m) => m[1]);
+    if (JSON.stringify(sections) !== JSON.stringify(SECTION_ORDER)) {
+      fail(`${route}: template sections out of order: ${sections.join(', ')}`);
+    }
+    const sourcesBlock = html.split('data-section="sources"')[1]?.split('data-section=')[0] ?? '';
+    const sourceLinks = [...sourcesBlock.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
+    if (sourceLinks.length < 2) fail(`${route}: only ${sourceLinks.length} source links`);
+    guideSources.set(route, sourceLinks);
+    if (!/Last reviewed:/.test(html)) fail(`${route}: missing last-reviewed date`);
+    if (!/Safety first/.test(html)) fail(`${route}: missing safety box`);
+  }
+}
+
+// sitemap + robots consistency, orphan check
+const sitemapPath = join(OUT, 'sitemap.xml');
+const robotsPath = join(OUT, 'robots.txt');
+if (!existsSync(sitemapPath)) fail('sitemap.xml missing');
+if (!existsSync(robotsPath)) fail('robots.txt missing');
+let sitemapUrls = [];
+if (existsSync(sitemapPath)) {
+  const xml = readFileSync(sitemapPath, 'utf8');
+  sitemapUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  for (const u of sitemapUrls) {
+    if (!u.startsWith(SITE_URL)) fail(`sitemap URL not under SITE_URL: ${u}`);
+    const route = u.slice(SITE_URL.length) || '/';
+    if (!routes.has(route)) fail(`sitemap URL has no page: ${u}`);
+  }
+  for (const route of routes.keys()) {
+    if (NOT_FOUND_ROUTES.has(route)) continue;
+    if (!sitemapUrls.includes(SITE_URL + route)) fail(`orphan page not in sitemap: ${route}`);
+  }
+}
+if (existsSync(robotsPath)) {
+  const robots = readFileSync(robotsPath, 'utf8');
+  if (!robots.includes(`${SITE_URL}/sitemap.xml`)) fail('robots.txt does not reference the sitemap URL');
+}
+
+// schema presence spot checks
+const home = readFileSync(routes.get('/'), 'utf8');
+if (!home.includes('"@type":"Organization"')) fail('home: Organization schema missing');
+for (const route of guideSources.keys()) {
+  const html = readFileSync(routes.get(route), 'utf8');
+  for (const t of ['Article', 'BreadcrumbList', 'FAQPage']) {
+    if (!html.includes(`"@type":"${t}"`)) fail(`${route}: ${t} schema missing`);
+  }
+}
+
+pageWeights.sort((a, b) => b.kb - a.kb);
+notes.push(`HTML pages: ${routes.size} (incl. 404)`);
+notes.push(`Internal links checked: ${internalLinks}`);
+notes.push(`Unique titles: ${titles.size}, unique descriptions: ${descriptions.size}`);
+notes.push(`JSON-LD blocks parsed: ${jsonLdBlocks}`);
+notes.push(`Sitemap URLs: ${sitemapUrls.length}`);
+notes.push(`Guides checked: ${guideSources.size}, source links total: ${[...guideSources.values()].flat().length}`);
+notes.push(`Heaviest page: ${pageWeights[0].route} ${pageWeights[0].kb} KB; lightest: ${pageWeights.at(-1).route} ${pageWeights.at(-1).kb} KB`);
+const totalKb = Math.round(allFiles.reduce((s, f) => s + statSync(f).size, 0) / 1024);
+notes.push(`Total export size: ${totalKb} KB across ${allFiles.length} files`);
+
+console.log(notes.join('\n'));
+if (failures.length) {
+  console.error(`\nFAILURES (${failures.length}):`);
+  for (const f of failures) console.error(' - ' + f);
+  process.exit(1);
+}
+console.log('\nAll verification checks passed.');

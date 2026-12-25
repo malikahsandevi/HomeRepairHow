@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* HomeRepairHow design tokens.
+   Warm workshop palette: deep slate ink, amber accent, warm paper.
+   One container width everywhere (max-w-6xl via .wrap) so every page
+   lines up edge to edge. */
+@theme {
+  --color-ink: #1c2430;
+  --color-ink-2: #2a3444;
+  --color-paper: #faf7f2;
+  --color-card: #ffffff;
+  --color-line: #e7dfd2;
+  --color-brand: #b45309;
+  --color-brand-dark: #92400e;
+  --color-brand-soft: #fdf0dd;
+  --color-muted: #5b6472;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  --ink: #1c2430;
+  --paper: #faf7f2;
+  --line: #e7dfd2;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 72rem; /* 1152px — same on every page */
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .wrap { padding-inline: 1.5rem; }
+}
+
+a { color: inherit; }
+
+::selection { background: #fde68a; }
+
+:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.prose-body p { margin: 0 0 1rem; }
+.prose-body h2 { margin: 2rem 0 0.75rem; }
+.prose-body ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+.prose-body li { margin-bottom: 0.4rem; }
