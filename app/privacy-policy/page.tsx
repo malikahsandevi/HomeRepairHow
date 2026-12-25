@@ -21,17 +21,19 @@ export default function PrivacyPolicyPage() {
       <h2>Who we are</h2>
       <p>
         HomeRepairHow is a home repair guide site run by {siteConfig.author.name}. Accounts are
-        optional and only for saving guides. This site has no comment forms and no contact
-        inbox, and nobody here can reply to repair questions.
+        optional. This site has no comment forms and no contact inbox, and nobody here can
+        reply to repair questions.
       </p>
 
       <h2>What we collect</h2>
       <p>
         Every guide is free to read with no account, no comments, and no newsletter. We do not
         ask for your name or email to read a guide, and we do not build profiles of readers.
-        The site stores your light-or-dark theme choice (and your saved-guides list layout) in
-        your own browser on your device so it remembers them next visit. They are never sent
-        to us.
+        The site stores your light-or-dark theme choice in your own browser on your device so
+        it remembers it next visit. It is never sent to us. Your browser also caches the
+        site&rsquo;s pages and files (through a service worker) so repeat visits load fast and
+        pages you have opened can work offline; that cache stays on your device, is never sent
+        to us, and clearing site data removes it.
       </p>
       <p>
         Our hosting provider may keep standard server logs (such as IP address and pages
@@ -39,20 +41,18 @@ export default function PrivacyPolicyPage() {
         inbox or comment forms, so we do not receive messages from visitors.
       </p>
 
-      <h2>Optional accounts and saved guides (Firebase)</h2>
+      <h2>Optional accounts (Firebase)</h2>
       <p>
         If you choose to create an account, sign-in is handled by{' '}
         <strong>Google Firebase Authentication</strong> (Google sign-in or email and password).
-        Firebase stores your name, email address, and sign-in provider so you can log in. Guides
-        you save are stored in <strong>Cloud Firestore</strong> under your account only — the
-        database rules allow only you to read or change your saved list. We use this data only
-        to show your saved guides back to you. We never sell account data, and saved guides are
-        never used to build advertising profiles.
+        Firebase stores your name, email address, and sign-in provider so you can log in. That
+        is all an account holds — there is no saved-guides list and no database of reader
+        activity. We never sell account data, and account data is never used to build
+        advertising profiles.
       </p>
       <p>
         You can delete your account at any time from your profile page; deleting it permanently
-        removes your account and every saved guide. You can also remove individual saved guides
-        from the Saved page. Google processes Firebase data under its own privacy policy.
+        removes your account. Google processes Firebase data under its own privacy policy.
       </p>
 
       <h2>Cookies, analytics, and advertising</h2>
@@ -93,8 +93,8 @@ export default function PrivacyPolicyPage() {
       <h2>Your choices</h2>
       <p>
         You can block or delete cookies and site storage in your browser settings at any time;
-        clearing site data also removes your saved theme choice. If you made an account, you
-        can delete it and all saved guides from your profile page at any time.
+        clearing site data also removes your theme choice and the offline page cache. If you
+        made an account, you can delete it from your profile page at any time.
       </p>
 
       <h2>Children</h2>

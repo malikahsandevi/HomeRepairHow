@@ -119,6 +119,8 @@ for (const [route, file] of routes) {
     'Owner note', 'Not connected yet', 'not connected yet', '<details',
     'malikahsandevi@gmail.com', 'mailto:',
     'example.com',
+    // owner order: no save/bookmark option anywhere
+    'Save guide', 'Saved guides', 'href="/saved/"',
   ]) {
     if (html.includes(banned)) fail(`${route}: banned rendered text "${banned}"`);
   }
@@ -165,7 +167,7 @@ if (existsSync(sitemapPath)) {
     if (!routes.has(route)) fail(`sitemap URL has no page: ${u}`);
   }
   for (const route of routes.keys()) {
-    if (NOT_FOUND_ROUTES.has(route) || route === '/saved/' || route === '/profile/') continue;
+    if (NOT_FOUND_ROUTES.has(route) || route === '/profile/') continue;
     if (!sitemapUrls.includes(SITE_URL + route)) fail(`orphan page not in sitemap: ${route}`);
   }
 }
@@ -183,6 +185,21 @@ for (const route of guideSources.keys()) {
     if (!html.includes(`"@type":"${t}"`)) fail(`${route}: ${t} schema missing`);
   }
 }
+
+// cache system: service worker shipped, versioned, ads/auth excluded
+const swPath = join(OUT, 'sw.js');
+if (!existsSync(swPath)) fail('sw.js missing from export (cache system)');
+else {
+  const sw = readFileSync(swPath, 'utf8');
+  if (!/hrh-v\d+/.test(sw)) fail('sw.js: versioned cache name missing');
+  if (!sw.includes("url.origin !== self.location.origin"))
+    fail('sw.js: cross-origin (ads/auth) exclusion missing');
+  if (sw.includes("'/saved/'")) fail('sw.js: precaches removed /saved/ route');
+}
+if (routes.has('/saved/')) fail('/saved/ route still exists (save option removed by owner)');
+const homeHtml = readFileSync(routes.get('/'), 'utf8');
+if (!homeHtml.includes('id="hrh-loader"')) fail('home: branded loader markup missing');
+if (!homeHtml.includes('Opening the handbook')) fail('home: loader label missing');
 
 pageWeights.sort((a, b) => b.kb - a.kb);
 notes.push(`HTML pages: ${routes.size} (incl. 404)`);

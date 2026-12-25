@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Link2, Printer, Share2 } from 'lucide-react';
+import { Check, Link2, LoaderCircle, Printer, Share2 } from 'lucide-react';
 
 export function PrintButton({ className = '' }: { className?: string }) {
   return (
@@ -14,6 +14,7 @@ export function PrintButton({ className = '' }: { className?: string }) {
 /** Share / copy-link button for guide articles. */
 export function CopyLinkButton({ className = '' }: { className?: string }) {
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
@@ -21,6 +22,9 @@ export function CopyLinkButton({ className = '' }: { className?: string }) {
   }, []);
 
   async function share() {
+    if (busy) return;
+    setBusy(true);
+    try {
     const url = window.location.href;
     if (navigator.share) {
       try {
@@ -43,17 +47,22 @@ export function CopyLinkButton({ className = '' }: { className?: string }) {
     setCopied(true);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2500);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <button type="button" onClick={share} className={`btn-ghost ${className}`} aria-live="polite">
-      {copied ? (
+    <button type="button" onClick={share} disabled={busy} aria-busy={busy} className={`btn-ghost ${className}`} aria-live="polite">
+      {busy ? (
+        <LoaderCircle size={17} className="btn-spinner" aria-hidden />
+      ) : copied ? (
         <Check size={17} className="text-green" aria-hidden />
       ) : (
         <Share2 size={17} aria-hidden />
       )}
       {copied ? 'Link copied' : 'Share this guide'}
-      {!copied && <Link2 size={15} className="text-muted" aria-hidden />}
+      {!copied && !busy && <Link2 size={15} className="text-muted" aria-hidden />}
     </button>
   );
 }

@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Bookmark,
   CalendarCheck,
   Eye,
   EyeOff,
   KeyRound,
+  LoaderCircle,
   LogOut,
   ShieldAlert,
   Trash2,
@@ -60,7 +60,7 @@ function PasswordField({
 }
 
 export default function ProfileClient() {
-  const { configured, user, loading, savedSlugs, openLogin, signOutUser, refreshUser } =
+  const { configured, user, loading, openLogin, signOutUser, refreshUser } =
     useAuth();
   const [name, setName] = useState('');
   const [nameMsg, setNameMsg] = useState('');
@@ -115,8 +115,21 @@ export default function ProfileClient() {
 
   if (loading) {
     return (
-      <div className="wrap py-10 sm:py-12">
-        <p className="spec text-muted" aria-live="polite">Loading your profile…</p>
+      <div className="wrap py-10 sm:py-12" aria-busy="true" aria-label="Opening your profile">
+        <p className="spec text-accentdark">Your shelf in the handbook</p>
+        <span className="skel mt-3 block h-11 w-56 rounded" />
+        <div className="panel mt-8 flex flex-wrap items-center gap-5 p-6 sm:p-8">
+          <span className="skel block h-20 w-20 flex-none rounded-full" />
+          <span className="min-w-0 flex-1">
+            <span className="skel block h-7 w-52 max-w-full rounded" />
+            <span className="skel mt-2.5 block h-4 w-64 max-w-full rounded" />
+            <span className="skel mt-3 block h-4 w-72 max-w-full rounded" />
+          </span>
+        </div>
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+          <span className="skel block h-56 rounded-[6px]" />
+          <span className="skel block h-56 rounded-[6px]" />
+        </div>
       </div>
     );
   }
@@ -134,7 +147,7 @@ export default function ProfileClient() {
             Log in to see your profile
           </h2>
           <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted">
-            An account is only for saving guides. Every guide stays free without one.
+            An account is optional — every guide stays free without one.
           </p>
           <button type="button" onClick={openLogin} className="btn-primary mt-6">
             Log in
@@ -204,7 +217,7 @@ export default function ProfileClient() {
     setBusy(true);
     setDeleteError('');
     try {
-      const { mods, auth, db } = await getServices();
+      const { mods, auth } = await getServices();
       const current = auth.currentUser;
       if (!current) return;
       if (isEmailUser) {
@@ -213,11 +226,6 @@ export default function ProfileClient() {
       } else {
         await mods.auth.reauthenticateWithPopup(current, new mods.auth.GoogleAuthProvider());
       }
-      // Remove saved guides first, then the account itself.
-      const snap = await mods.firestore.getDocs(
-        mods.firestore.collection(db, 'users', user.uid, 'savedGuides'),
-      );
-      await Promise.all(snap.docs.map((d) => mods.firestore.deleteDoc(d.ref)));
       await mods.auth.deleteUser(current);
       setConfirmDelete(false);
     } catch (err) {
@@ -253,13 +261,6 @@ export default function ProfileClient() {
               <CalendarCheck size={15} className="text-green" aria-hidden />
               Member since {memberSince}
             </span>
-            <Link
-              href="/saved/"
-              className="inline-flex items-center gap-1.5 font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
-            >
-              <Bookmark size={15} aria-hidden /> {savedSlugs.length} saved{' '}
-              {savedSlugs.length === 1 ? 'guide' : 'guides'}
-            </Link>
           </div>
         </div>
         <button type="button" onClick={() => signOutUser()} className="btn-ghost">
@@ -271,7 +272,7 @@ export default function ProfileClient() {
         <form onSubmit={saveName} className="panel-soft p-6 sm:p-7">
           <h2 className="font-display text-2xl font-semibold text-ink">Display name</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            Shown in the header and on your saved guides shelf.
+            Shown in the header when you are signed in.
           </p>
           <div className="mt-4">
             <label htmlFor="profile-name" className="spec mb-1.5 block text-muted">Full name</label>
@@ -284,7 +285,8 @@ export default function ProfileClient() {
             />
           </div>
           {nameMsg && <p className="mt-3 text-sm font-medium text-ink2" aria-live="polite">{nameMsg}</p>}
-          <button type="submit" disabled={busy || !name.trim()} className="btn-primary mt-5 disabled:opacity-60">
+          <button type="submit" disabled={busy || !name.trim()} className="btn-primary mt-5 disabled:opacity-70" aria-busy={busy}>
+            {busy && <LoaderCircle size={17} className="btn-spinner" aria-hidden />}
             Save name
           </button>
         </form>
@@ -315,8 +317,10 @@ export default function ProfileClient() {
             <button
               type="submit"
               disabled={busy || !currentPw || newPw.length < 6}
-              className="btn-primary mt-5 disabled:opacity-60"
+              className="btn-primary mt-5 disabled:opacity-70"
+              aria-busy={busy}
             >
+              {busy && <LoaderCircle size={17} className="btn-spinner" aria-hidden />}
               Change password
             </button>
           </form>
@@ -334,8 +338,8 @@ export default function ProfileClient() {
       <section className="mt-6 rounded-[6px] border-2 border-danger bg-dangersoft p-6 sm:p-7" aria-label="Delete account">
         <h2 className="font-display text-2xl font-semibold text-danger">Delete account</h2>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink2">
-          This permanently deletes your account and every saved guide. Guides stay free to read
-          without an account, and this cannot be undone.
+          This permanently deletes your account. Guides stay free to read without an account,
+          and this cannot be undone.
         </p>
         <button
           type="button"
@@ -373,8 +377,7 @@ export default function ProfileClient() {
             </span>
             <h2 className="mt-4 font-display text-3xl font-semibold text-ink">Delete account?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Your account and {savedSlugs.length} saved{' '}
-              {savedSlugs.length === 1 ? 'guide' : 'guides'} will be permanently deleted.
+              Your account will be permanently deleted.
               {isEmailUser
                 ? ' Enter your password to confirm.'
                 : ' You will confirm with Google.'}
@@ -403,7 +406,8 @@ export default function ProfileClient() {
                 className="btn-primary border-danger bg-danger disabled:opacity-60"
                 style={{ color: '#fff7ec' }}
               >
-                {busy ? 'Deleting…' : 'Yes, delete everything'}
+                {busy && <LoaderCircle size={17} className="btn-spinner" aria-hidden />}
+                Yes, delete my account
               </button>
               <button type="button" onClick={() => setConfirmDelete(false)} className="btn-ghost">
                 Keep my account

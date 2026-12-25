@@ -40,7 +40,6 @@ import {
 } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import { CopyLinkButton, PrintButton } from '@/components/ActionButtons';
-import { SaveGuideButton } from '@/lib/auth';
 import FaqAccordion from '@/components/FaqAccordion';
 import GuideRow, { DifficultyMeter, formatDate } from '@/components/GuideRow';
 import GuideVisual, { GUIDE_CAPTIONS } from '@/components/GuideVisual';
@@ -275,7 +274,6 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <BadgeCheck size={13} aria-hidden /> Source-verified
           </span>
           <span className="ml-auto flex flex-wrap gap-2.5">
-            <SaveGuideButton slug={guide.slug} className="min-h-10 px-4 py-2 text-sm" />
             <PrintButton className="min-h-10 px-4 py-2 text-sm" />
           </span>
         </div>

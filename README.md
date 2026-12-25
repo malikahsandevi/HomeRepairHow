@@ -134,13 +134,36 @@ To turn ads on (owner's Chrome, Adsterra account):
 While `enabled` is `false` (or a code is empty), **no ad script loads
 and slots render nothing** — zero layout shift.
 
-## Firebase login + saved guides (code ready, console setup pending)
+## Cache system + loading design
 
-Optional accounts like Debtvia: Google + Email/Password sign-in, save/
-bookmark guides, `/saved/` (list/grid) and `/profile/` pages, saved
-guides in Firestore at `users/{uid}/savedGuides/{slug}`, owner-only
-rules in `firestore.rules`. Guides are fully usable without an account.
-While `lib/firebase-config.ts` is empty, all login/save UI is hidden.
+Everything loads to the reader's browser cache — nothing reader-side
+is stored on a server, and there is **no save/bookmark option**.
+
+- **Service worker** (`public/sw.js`, registered production-only by
+  `components/CacheAndLoader.tsx`): precaches home + blog index;
+  cache-first for `/_next/static/`, fonts and images; network-first
+  HTML/route data with cached-page offline fallback (opened guides
+  work offline, content never stale-forever). Adsterra, Firebase
+  Auth and all cross-origin requests are never cached. Versioned
+  cache names (`hrh-v1-*`) with old-cache cleanup — bump `VERSION`
+  in `sw.js` to retire caches.
+- **Cache headers** (`firebase.json`): immutable 1-year for
+  `/_next/static/**` and fonts, 7-day + stale-while-revalidate for
+  images, `no-cache` for `/sw.js` and HTML.
+- **Loading design**: branded first-load screen (logo mark drawing
+  itself, dashed cut-line progress bar, "OPENING THE HANDBOOK",
+  theme-aware, once per session, fades out on hydration, CSS
+  failsafe so it can never trap the page); `loading.tsx` skeletons
+  for home/guide/blog/post mirroring the real layout; diagram
+  fade-in on viewport entry; inline brand spinners on async
+  buttons. `prefers-reduced-motion` disables the animations.
+
+## Firebase login (code ready, console setup pending)
+
+Optional accounts: Google + Email/Password sign-in and a `/profile/`
+page (account info only). No save/bookmark option, no Firestore, no
+reader database. Guides are fully usable without an account. While
+`lib/firebase-config.ts` is empty, login UI is hidden.
 
 Console setup (owner's Chrome, project `homerepairhow`):
 
@@ -151,11 +174,8 @@ Console setup (owner's Chrome, project `homerepairhow`):
 3. Authentication > Settings > Authorized domains: confirm
    `homerepairhow.web.app` and `homerepairhow.firebaseapp.com` are
    listed (add `localhost` for local testing).
-4. Firestore Database: create database (production mode), then publish
-   the rules from `firestore.rules` (console Rules tab, or
-   `firebase deploy --only firestore:rules`).
-5. Rebuild + redeploy hosting, then test: sign up with full name,
-   save a guide, check `/saved/` and `/profile/`, delete a test account.
+4. Rebuild + redeploy hosting, then test: sign up with full name,
+   check `/profile/`, delete a test account.
 
 Firebase Analytics is intentionally not initialized. Analytics config
 in `lib/site-config.ts` stays off unless the owner orders it (update
@@ -195,7 +215,7 @@ These are owner decisions/reviews that remain:
 | 1 | Custom domain to replace `https://homerepairhow.web.app` (optional; site is live on web.app) | `lib/site-config.ts` → `siteUrl` |
 | 2 | Legal entity name, business address, jurisdiction (confirm; then add to Privacy/Terms if required) | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` (config only, not rendered) |
 | 3 | Adsterra listing for homerepairhow.web.app + unit codes + enable flag | `lib/site-config.ts` → `ads.adsterra` (see Adsterra section above) |
-| 3b | Firebase console setup: web app config, Auth providers, Firestore + rules | `lib/firebase-config.ts`, `firestore.rules` (see Firebase section above) |
+| 3b | Firebase console setup: web app config + Auth providers (no Firestore) | `lib/firebase-config.ts` (see Firebase section above) |
 | 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
 | 5 | Affiliate links + program names (only after program approval) | guide data in `lib/guides.ts`, `app/affiliate-disclosure/page.tsx` |
 | 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |

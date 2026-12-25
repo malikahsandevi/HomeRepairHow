@@ -575,3 +575,138 @@ html[data-theme="dark"] .theme-btn .icon-moon { transform: translate(0, 0) rotat
   fill: var(--card); fill-opacity: 0.92; stroke: var(--accent-dark);
   stroke-width: 3.5; stroke-dasharray: 8 6;
 }
+
+/* ---------- designed loading: first-load screen, skeletons,
+   button spinners, diagram fade-in (handbook style) ---------- */
+html[data-loader="seen"] .hrh-loader { display: none; }
+.hrh-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background-color: var(--paper);
+  /* Fallback: even if JS/hydration fails, the overlay clears
+     itself and can never trap the page. */
+  animation: hrh-loader-failsafe 0.45s ease 2.2s forwards;
+  transition: opacity 0.38s ease, visibility 0.38s ease;
+}
+.hrh-loader.hrh-loader-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+@keyframes hrh-loader-failsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+.hrh-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 20rem;
+  width: 100%;
+}
+.hrh-loader-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--hard-shadow);
+}
+.hrh-loader-draw {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: hrh-draw 0.9s ease 0.05s forwards;
+}
+@keyframes hrh-draw { to { stroke-dashoffset: 0; } }
+.hrh-loader-name {
+  margin: 1.1rem 0 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.hrh-loader-name span { color: var(--accent-dark); }
+.hrh-loader-label { margin: 0.55rem 0 0; color: var(--muted); }
+.hrh-loader-track {
+  display: block;
+  width: 100%;
+  height: 0;
+  margin-top: 1.15rem;
+  border-top: 2px dashed var(--line-strong);
+  position: relative;
+}
+.hrh-loader-bar {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  height: 4px;
+  width: 38%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: hrh-bar-slide 1.05s ease-in-out infinite alternate;
+}
+@keyframes hrh-bar-slide {
+  from { left: 0; }
+  to { left: 62%; }
+}
+.hrh-loader-sub { margin: 0.9rem 0 0; color: var(--green); }
+
+/* Skeleton blocks: handbook paper tones + gentle shimmer */
+.skel {
+  background: linear-gradient(
+    100deg,
+    var(--paper-2) 40%,
+    var(--accent-soft) 50%,
+    var(--paper-2) 60%
+  );
+  background-size: 200% 100%;
+  animation: hrh-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes hrh-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+
+/* Inline async button spinner, brand color, size-stable */
+.btn-spinner {
+  flex: none;
+  color: var(--accent-dark);
+  animation: hrh-spin 0.8s linear infinite;
+}
+.btn-primary .btn-spinner { color: var(--on-accent); }
+@keyframes hrh-spin { to { transform: rotate(360deg); } }
+
+/* Diagram fade-in as visuals enter the viewport (JS adds the
+   pending class only to below-fold visuals; no JS = visible). */
+.guide-visual.reveal-pending {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+}
+.guide-visual.reveal-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hrh-loader-draw, .hrh-loader-bar, .skel, .btn-spinner { animation: none; }
+  .hrh-loader-draw { stroke-dashoffset: 0; }
+  .guide-visual.reveal-pending { opacity: 1; transform: none; }
+  .guide-visual.reveal-in { transition: none; }
+}
+
+@media print {
+  .hrh-loader { display: none !important; }
+}

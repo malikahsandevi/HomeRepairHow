@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AdRails } from '@/components/AdSlot';
 import { AuthProvider } from '@/lib/auth';
+import { LoaderGate, ServiceWorkerRegister, VisualReveal } from '@/components/CacheAndLoader';
 import { siteConfig } from '@/lib/site-config';
 import './globals.css';
 
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
 
 // Set the theme before first paint: saved choice wins, otherwise the
 // visitor's system preference. Light is the handbook default.
-const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('hrh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}try{if(sessionStorage.getItem('hrh-loader-seen')==='1'){document.documentElement.dataset.loader='seen';}}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const analyticsOn = siteConfig.analytics.enabled && siteConfig.analytics.measurementId;
@@ -62,6 +63,35 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        {/* Branded first-load screen: overlay only, content is in the
+            DOM underneath. LoaderGate fades it out the moment the
+            page hydrates; CSS auto-hides it as a no-JS fallback. */}
+        <div id="hrh-loader" className="hrh-loader dotgrid" aria-hidden="true">
+          <div className="hrh-loader-card">
+            <span className="hrh-loader-mark">
+              <svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true">
+                <path
+                  className="hrh-loader-draw"
+                  d="M30.5 6.5a9.5 9.5 0 0 0-9.2 12.3L8 32.1a4.6 4.6 0 1 0 6.5 6.5l13.3-13.3A9.5 9.5 0 0 0 40 16.1l-6.2 6.2-5.3-1.4-1.4-5.3 6.2-6.2a9.4 9.4 0 0 0-2.8-2.9Z"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <p className="hrh-loader-name">
+              HomeRepair<span>How</span>
+            </p>
+            <p className="spec hrh-loader-label">Opening the handbook</p>
+            <span className="hrh-loader-track">
+              <span className="hrh-loader-bar" />
+            </span>
+            <p className="spec hrh-loader-sub">Safety first · Step by step</p>
+          </div>
+        </div>
+        <LoaderGate />
+        <ServiceWorkerRegister />
+        <VisualReveal />
         <AuthProvider>
           <Header />
           <main className="relative">

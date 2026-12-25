@@ -1,11 +1,12 @@
 'use client';
 
 /**
- * Optional Firebase Auth + Firestore saved guides (Debtvia pattern,
- * handbook styling). Guides are fully usable without an account.
- * The Firebase SDK loads lazily in the browser and only when
- * lib/firebase-config.ts is filled — while unconfigured, every
- * login/save control renders nothing.
+ * Optional Firebase Auth login/profile (handbook styling). There
+ * is deliberately NO save/bookmark option and nothing is stored
+ * in Firestore or any server database. Guides are fully usable
+ * without an account. The Firebase SDK loads lazily in the browser
+ * and only when lib/firebase-config.ts is filled — while
+ * unconfigured, login controls render nothing.
  */
 
 import {
@@ -19,11 +20,10 @@ import {
 } from 'react';
 import Link from 'next/link';
 import {
-  Bookmark,
-  BookmarkCheck,
   Eye,
   EyeOff,
   Hammer,
+  LoaderCircle,
   LogOut,
   ShieldAlert,
   User,
@@ -43,12 +43,8 @@ interface AuthContextValue {
   configured: boolean;
   user: AuthUser | null;
   loading: boolean;
-  savedSlugs: string[];
-  savedLoaded: boolean;
   openLogin: () => void;
   signOutUser: () => Promise<void>;
-  toggleSave: (slug: string) => Promise<void>;
-  isSaved: (slug: string) => boolean;
   refreshUser: () => void;
 }
 
@@ -56,12 +52,8 @@ const AuthContext = createContext<AuthContextValue>({
   configured: false,
   user: null,
   loading: false,
-  savedSlugs: [],
-  savedLoaded: false,
   openLogin: () => {},
   signOutUser: async () => {},
-  toggleSave: async () => {},
-  isSaved: () => false,
   refreshUser: () => {},
 });
 
@@ -70,17 +62,14 @@ export const useAuth = () => useContext(AuthContext);
 type FirebaseModules = {
   app: typeof import('firebase/app');
   auth: typeof import('firebase/auth');
-  firestore: typeof import('firebase/firestore');
 };
 
 let modulesPromise: Promise<FirebaseModules> | null = null;
 function loadFirebase(): Promise<FirebaseModules> {
   if (!modulesPromise) {
-    modulesPromise = Promise.all([
-      import('firebase/app'),
-      import('firebase/auth'),
-      import('firebase/firestore'),
-    ]).then(([app, auth, firestore]) => ({ app, auth, firestore }));
+    modulesPromise = Promise.all([import('firebase/app'), import('firebase/auth')]).then(
+      ([app, auth]) => ({ app, auth }),
+    );
   }
   return modulesPromise;
 }
@@ -90,11 +79,7 @@ async function getServices() {
   const app = mods.app.getApps().length
     ? mods.app.getApp()
     : mods.app.initializeApp(FIREBASE_CONFIG);
-  return {
-    mods,
-    auth: mods.auth.getAuth(app),
-    db: mods.firestore.getFirestore(app),
-  };
+  return { mods, auth: mods.auth.getAuth(app) };
 }
 
 function toAuthUser(u: import('firebase/auth').User): AuthUser {
@@ -134,30 +119,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isFirebaseConfigured();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(configured);
-  const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
-  const [savedLoaded, setSavedLoaded] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const rawUser = useRef<import('firebase/auth').User | null>(null);
-
-  const loadSaved = useCallback(async (uid: string) => {
-    try {
-      const { mods, db } = await getServices();
-      const snap = await mods.firestore.getDocs(
-        mods.firestore.collection(db, 'users', uid, 'savedGuides'),
-      );
-      const rows = snap.docs
-        .map((d) => ({
-          slug: d.id,
-          at: (d.data().savedAt?.toMillis?.() as number) || 0,
-        }))
-        .sort((a, b) => b.at - a.at);
-      setSavedSlugs(rows.map((r) => r.slug));
-    } catch {
-      setSavedSlugs([]);
-    } finally {
-      setSavedLoaded(true);
-    }
-  }, []);
 
   useEffect(() => {
     if (!configured) return;
@@ -170,13 +133,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           rawUser.current = u;
           setUser(u ? toAuthUser(u) : null);
           setLoading(false);
-          if (u) {
-            setSavedLoaded(false);
-            loadSaved(u.uid);
-          } else {
-            setSavedSlugs([]);
-            setSavedLoaded(false);
-          }
         });
       })
       .catch(() => setLoading(false));
@@ -184,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       unsub();
     };
-  }, [configured, loadSaved]);
+  }, [configured]);
 
   const openLogin = useCallback(() => {
     if (configured) setLoginOpen(true);
@@ -194,37 +150,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { mods, auth } = await getServices();
     await mods.auth.signOut(auth);
   }, []);
-
-  const toggleSave = useCallback(
-    async (slug: string) => {
-      if (!user) {
-        openLogin();
-        return;
-      }
-      const wasSaved = savedSlugs.includes(slug);
-      setSavedSlugs((prev) =>
-        wasSaved ? prev.filter((s) => s !== slug) : [slug, ...prev],
-      );
-      try {
-        const { mods, db } = await getServices();
-        const ref = mods.firestore.doc(db, 'users', user.uid, 'savedGuides', slug);
-        if (wasSaved) {
-          await mods.firestore.deleteDoc(ref);
-        } else {
-          await mods.firestore.setDoc(ref, {
-            slug,
-            savedAt: mods.firestore.serverTimestamp(),
-          });
-        }
-      } catch {
-        // Roll back the optimistic update on failure.
-        setSavedSlugs((prev) =>
-          wasSaved ? [slug, ...prev] : prev.filter((s) => s !== slug),
-        );
-      }
-    },
-    [user, savedSlugs, openLogin],
-  );
 
   const refreshUser = useCallback(() => {
     if (rawUser.current) setUser(toAuthUser(rawUser.current));
@@ -236,12 +161,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         configured,
         user,
         loading,
-        savedSlugs,
-        savedLoaded,
         openLogin,
         signOutUser,
-        toggleSave,
-        isSaved: (slug) => savedSlugs.includes(slug),
         refreshUser,
       }}
     >
@@ -351,12 +272,16 @@ function LoginModal({ onClose }: { onClose: () => void }) {
           {mode === 'signup' ? 'Create your account' : 'Welcome back'}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          An account is only for saving guides to read later. Every guide stays free without
-          one — and nobody here can advise on your specific home.
+          An account is optional and every guide stays free without one — and nobody here can
+          advise on your specific home.
         </p>
 
-        <button type="button" onClick={google} disabled={busy} className="btn-ghost mt-5 w-full">
-          <span aria-hidden className="font-display text-base font-bold text-accentdark">G</span>
+        <button type="button" onClick={google} disabled={busy} className="btn-ghost mt-5 w-full disabled:opacity-70" aria-busy={busy}>
+          {busy ? (
+            <LoaderCircle size={17} className="btn-spinner" aria-hidden />
+          ) : (
+            <span aria-hidden className="font-display text-base font-bold text-accentdark">G</span>
+          )}
           Continue with Google
         </button>
 
@@ -426,8 +351,9 @@ function LoginModal({ onClose }: { onClose: () => void }) {
             </p>
           )}
 
-          <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-60">
-            {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Log in'}
+          <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-70" aria-busy={busy}>
+            {busy && <LoaderCircle size={17} className="btn-spinner" aria-hidden />}
+            {mode === 'signup' ? 'Create account' : 'Log in'}
           </button>
         </form>
 
@@ -446,28 +372,6 @@ function LoginModal({ onClose }: { onClose: () => void }) {
         </p>
       </div>
     </div>
-  );
-}
-
-/** Bookmark button for a guide. Hidden entirely while unconfigured. */
-export function SaveGuideButton({ slug, className = '' }: { slug: string; className?: string }) {
-  const { configured, isSaved, toggleSave } = useAuth();
-  if (!configured) return null;
-  const saved = isSaved(slug);
-  return (
-    <button
-      type="button"
-      onClick={() => toggleSave(slug)}
-      aria-pressed={saved}
-      className={`btn-ghost ${className}`}
-    >
-      {saved ? (
-        <BookmarkCheck size={17} className="text-green" aria-hidden />
-      ) : (
-        <Bookmark size={17} aria-hidden />
-      )}
-      {saved ? 'Saved' : 'Save guide'}
-    </button>
   );
 }
 
@@ -497,13 +401,18 @@ export function HeaderAccount() {
   if (!user) {
     return (
       <button
-        type="button"
-        onClick={openLogin}
-        className="btn-primary min-h-11 px-3 py-2 text-sm whitespace-nowrap sm:px-4"
-        aria-label="Log in"
-      >
-        <User size={16} aria-hidden />
-        <span className="hidden min-[420px]:inline">Log in</span>
+          type="button"
+          onClick={openLogin}
+          className="btn-primary min-h-11 px-3 py-2 text-sm whitespace-nowrap sm:px-4"
+          aria-label="Log in"
+          aria-busy={loading}
+        >
+          {loading ? (
+            <LoaderCircle size={16} className="btn-spinner" aria-hidden />
+          ) : (
+            <User size={16} aria-hidden />
+          )}
+          <span className="hidden min-[420px]:inline">Log in</span>
       </button>
     );
   }
@@ -541,14 +450,6 @@ export function HeaderAccount() {
             <span className="block truncate font-display font-semibold text-ink">{user.name}</span>
             <span className="block truncate text-xs text-muted">{user.email}</span>
           </p>
-          <Link
-            href="/saved/"
-            role="menuitem"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-[5px] px-3 py-2.5 font-medium text-ink2 no-underline transition-colors hover:bg-accentsoft hover:text-accentdark"
-          >
-            <Bookmark size={16} aria-hidden /> Saved guides
-          </Link>
           <Link
             href="/profile/"
             role="menuitem"
