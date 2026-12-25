@@ -16,7 +16,9 @@ export const siteConfig = {
   // canonical tags, sitemap.xml, robots.txt and Open Graph URLs.
   siteUrl: 'https://homerepairhow.web.app',
 
-  contactEmail: 'malikahsandevi@gmail.com',
+  // No public contact email: the owner does not offer personal repair
+  // advice or support replies. Do not render an email anywhere.
+  contactEmail: '',
 
   // Author honesty: the site is run by a software developer, not a
   // licensed contractor or tradesperson. Keep this accurate.

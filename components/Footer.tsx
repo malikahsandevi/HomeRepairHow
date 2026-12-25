@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Hammer, Mail, ShieldAlert } from 'lucide-react';
+import { Hammer, ShieldAlert } from 'lucide-react';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, guides } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
@@ -39,12 +39,6 @@ export default function Footer() {
               a licensed professional.
             </span>
           </p>
-          <a
-            href={`mailto:${siteConfig.contactEmail}`}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold break-all no-underline hover:underline hover:underline-offset-4"
-          >
-            <Mail size={16} className="flex-none" aria-hidden /> {siteConfig.contactEmail}
-          </a>
         </div>
 
         <nav aria-label="Guide chapters">

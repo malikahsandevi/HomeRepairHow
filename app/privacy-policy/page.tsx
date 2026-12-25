@@ -20,9 +20,8 @@ export default function PrivacyPolicyPage() {
     >
       <h2>Who we are</h2>
       <p>
-        HomeRepairHow is a home repair guide site run by {siteConfig.author.name}. For any privacy
-        question, email{' '}
-        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        HomeRepairHow is a home repair guide site run by {siteConfig.author.name}. This site
+        has no accounts, no comment forms, and no contact inbox.
       </p>
 
       <h2>What we collect</h2>
@@ -68,8 +67,7 @@ export default function PrivacyPolicyPage() {
       <p>
         You can block or delete cookies and site storage in your browser settings at any time;
         clearing site data also removes your saved theme choice. Because we hold no accounts or
-        personal profiles, there is normally nothing for us to delete. For any privacy question,
-        contact <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        personal profiles, there is normally nothing for us to delete.
       </p>
 
       <h2>Children</h2>

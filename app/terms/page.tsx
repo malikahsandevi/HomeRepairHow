@@ -58,8 +58,7 @@ export default function TermsPage() {
       <h2>Changes</h2>
       <p>
         We may update these terms. The current version always lives on this page, with its date at
-        the top. Questions: email{' '}
-        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        the top.
       </p>
     </StaticPage>
   );

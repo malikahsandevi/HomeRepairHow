@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Mail, ShieldAlert } from 'lucide-react';
+import { ArrowRight, ShieldAlert } from 'lucide-react';
 import { siteConfig } from '@/lib/site-config';
 
 /**
@@ -43,14 +43,11 @@ export default function StaticPage({
             <span>{siteConfig.author.note}</span>
           </p>
           <hr className="cutline my-5" />
-          <p className="spec text-muted">Questions or corrections</p>
-          <a
-            href={`mailto:${siteConfig.contactEmail}`}
-            className="mt-2 flex items-start gap-2 text-sm font-semibold break-all text-accentdark no-underline hover:underline hover:underline-offset-4"
-          >
-            <Mail size={16} className="mt-0.5 flex-none" aria-hidden />
-            {siteConfig.contactEmail}
-          </a>
+          <p className="spec text-muted">Guides only</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink2">
+            This site publishes guides only and does not offer personal repair advice or
+            support replies.
+          </p>
           <Link
             href="/#guide-index"
             className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-green no-underline hover:underline hover:underline-offset-4"

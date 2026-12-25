@@ -60,11 +60,10 @@ export default function EditorialPolicyPage() {
 
       <h2>Corrections</h2>
       <p>
-        If you spot an error, please tell us through the <Link href="/contact/">contact page</Link>{' '}
-        or by email at{' '}
-        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
-        Safety-related corrections are treated as urgent and fixed first.
-      </p>
+Guides are reviewed on the schedule above and corrected when a
+        manufacturer or official source changes. Because this site offers guides only, it
+        cannot answer questions about a specific home — when in doubt, follow your product
+        manual or hire a licensed professional.      </p>
     </StaticPage>
   );
 }

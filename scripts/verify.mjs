@@ -116,6 +116,7 @@ for (const [route, file] of routes) {
   for (const banned of [
     '[contact', '[legal', '[business', '[jurisdiction', '[placeholder',
     'Owner note', 'Not connected yet', 'not connected yet', '<details',
+    'malikahsandevi@gmail.com', 'mailto:',
     'example.com',
   ]) {
     if (html.includes(banned)) fail(`${route}: banned rendered text "${banned}"`);
