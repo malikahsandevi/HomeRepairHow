@@ -11,11 +11,10 @@ export const siteConfig = {
   description:
     'Clear, safety-first, step-by-step home repair guides for US homeowners and renters, researched from manufacturer and official sources.',
 
-  // TODO(owner): replace with the real custom domain before launch.
-  // The brief requires a custom domain — do not ship on a free subdomain.
-  // This one value drives canonical tags, sitemap.xml, robots.txt and
-  // Open Graph URLs.
-  siteUrl: 'https://homerepairhow.example.com',
+  // Live on Firebase Hosting (owner's decision, 2026-12-25). Replace with
+  // the real custom domain when one is bought — this one value drives
+  // canonical tags, sitemap.xml, robots.txt and Open Graph URLs.
+  siteUrl: 'https://homerepairhow.web.app',
 
   // TODO(owner): replace with a real, monitored contact email address.
   contactEmail: '[contact-email]',

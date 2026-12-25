@@ -18,7 +18,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const OUT = new URL('../out', import.meta.url).pathname;
-const SITE_URL = 'https://homerepairhow.example.com';
+const SITE_URL = 'https://homerepairhow.web.app';
 const SECTION_ORDER = [
   'title', 'safety', 'short-answer', 'tools', 'time-difficulty', 'steps',
   'call-professional', 'common-mistakes', 'sources', 'affiliate-disclosure', 'faq',
