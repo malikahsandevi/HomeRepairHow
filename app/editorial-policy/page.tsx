@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Editorial Policy',
   description:
     'How HomeRepairHow guides are written, sourced, reviewed, and updated — including safety rules and what we never publish.',
   alternates: { canonical: '/editorial-policy/' },
+  ...socialCards('Editorial Policy', 'How HomeRepairHow guides are written, sourced, reviewed, and updated — including safety rules and what we never publish.', '/editorial-policy/'),
 };
 
 export default function EditorialPolicyPage() {

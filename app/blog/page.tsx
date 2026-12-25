@@ -7,12 +7,18 @@ import JsonLd from '@/components/JsonLd';
 import TipVisual from '@/components/TipVisual';
 import { blogPosts } from '@/lib/blog';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Repair Tips Blog',
   description:
     'Short, visual home repair tips for US homeowners and renters: plumbing, paint, doors, electrical safety, and home care — compiled from manufacturer and official sources.',
   alternates: { canonical: '/blog/' },
+  ...socialCards(
+    'Repair Tips Blog',
+    'Short, visual home repair tips for US homeowners and renters: plumbing, paint, doors, electrical safety, and home care — compiled from manufacturer and official sources.',
+    '/blog/',
+  ),
 };
 
 export default function BlogIndexPage() {

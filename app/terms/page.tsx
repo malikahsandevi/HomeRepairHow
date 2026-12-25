@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
   description:
     'The terms for using HomeRepairHow: general information only, your responsibility for safety, and limits on liability.',
   alternates: { canonical: '/terms/' },
+  ...socialCards('Terms of Use', 'The terms for using HomeRepairHow: general information only, your responsibility for safety, and limits on liability.', '/terms/'),
 };
 
 export default function TermsPage() {

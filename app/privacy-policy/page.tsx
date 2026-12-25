@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
     'What data HomeRepairHow collects (as little as possible), how cookies and advertising would work if enabled, and your choices.',
   alternates: { canonical: '/privacy-policy/' },
+  ...socialCards('Privacy Policy', 'What data HomeRepairHow collects (as little as possible), how cookies and advertising would work if enabled, and your choices.', '/privacy-policy/'),
 };
 
 export default function PrivacyPolicyPage() {

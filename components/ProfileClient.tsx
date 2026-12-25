@@ -117,7 +117,9 @@ export default function ProfileClient() {
     return (
       <div className="wrap py-10 sm:py-12" aria-busy="true" aria-label="Opening your profile">
         <p className="spec text-accentdark">Your shelf in the handbook</p>
-        <span className="skel mt-3 block h-11 w-56 rounded" />
+        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Profile
+        </h1>
         <div className="panel mt-8 flex flex-wrap items-center gap-5 p-6 sm:p-8">
           <span className="skel block h-20 w-20 flex-none rounded-full" />
           <span className="min-w-0 flex-1">

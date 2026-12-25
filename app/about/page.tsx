@@ -3,12 +3,14 @@ import Link from 'next/link';
 import StaticPage from '@/components/StaticPage';
 import { guides } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'About HomeRepairHow',
   description:
     'Who runs HomeRepairHow, why it exists, and how guides are researched and checked. Run by a software developer, not a licensed contractor.',
   alternates: { canonical: '/about/' },
+  ...socialCards('About HomeRepairHow', 'Who runs HomeRepairHow, why it exists, and how guides are researched and checked. Run by a software developer, not a licensed contractor.', '/about/'),
 };
 
 export default function AboutPage() {

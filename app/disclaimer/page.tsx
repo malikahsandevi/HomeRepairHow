@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Disclaimer',
   description:
     'HomeRepairHow guides are general information, not professional advice. Home repair can cause harm if done wrong — know when to hire a licensed professional.',
   alternates: { canonical: '/disclaimer/' },
+  ...socialCards('Disclaimer', 'HomeRepairHow guides are general information, not professional advice. Home repair can cause harm if done wrong — know when to hire a licensed professional.', '/disclaimer/'),
 };
 
 export default function DisclaimerPage() {

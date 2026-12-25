@@ -7,11 +7,10 @@ server, no database, no accounts, no comments, no login, no newsletter.
 
 > **Status:** live at https://homerepairhow.web.app (Firebase Hosting,
 > project `homerepairhow`; `firebase.json` + `.firebaserc` are in the repo,
-> public dir `out`). Ads via Adsterra (codes pending listing). Contact
+> public dir `out`). Ads via Adsterra (live codes, website ID 6313324). Contact
 > and Affiliate Disclosure pages were removed by owner order 2026-12-25.
 > Still open (see Placeholders): Keyword Planner validation of the 10
-> topics (no search volume verified yet), a custom domain to replace the
-> web.app URL, legal review, and a qualified-person content review.
+> topics (no search volume verified yet), legal review (domain stays web.app by owner decision 2026-12-25), and a qualified-person content review.
 >
 > **Design:** "workshop manual / repair handbook" — cream paper, ink-green
 > text, safety-orange accent, deep-green secondary, Fraunces display serif
@@ -105,7 +104,7 @@ Open Graph URLs. The site currently runs on the Firebase default domain
 (`https://homerepairhow.web.app`); replace it here when a custom domain
 is bought, then rebuild and redeploy.
 
-## Adsterra ads (slot system ready, codes pending)
+## Adsterra ads (LIVE codes)
 
 The full ad slot system is built (`components/AdSlot.tsx`): leaderboard,
 native, and box placements in content (never header/hero/footer, never
@@ -113,26 +112,26 @@ two blocks together), left/right sticky rails on wide desktop only
 (>=1600px, inside the content zone, stopping before the footer),
 per-screen unit sizes, lazy loading near the viewport, slots completely
 invisible until an ad fills and never disappearing after, print hides
-ads. Privacy Policy already carries the Adsterra cookies disclosure and
+ads. Privacy Policy carries the Adsterra cookies disclosure and
 opt-out links.
 
-To turn ads on (owner's Chrome, Adsterra account):
+**Account values (saved 2026-12-25 — never reopen the panel for these):**
+website `homerepairhow.web.app`, website ID **6313324**, status Approved,
+adult ads OFF, no popunder. Codes are in `lib/site-config.ts` ->
+`ads.adsterra` with `enabled: true`.
 
-1. List `homerepairhow.web.app` as a website in Adsterra (adult ads OFF,
-   no popunder).
-2. Create units: leaderboard 320x50 (mobile), 468x60 (tablet),
-   728x90 (desktop); native banner; box 300x250; rails 160x600 (left)
-   and 160x300 (right).
-3. Paste each unit's code into `lib/site-config.ts` ->
-   `ads.adsterra.units.<unit>.<mobile|tablet|desktop>` and set
-   `ads.adsterra.enabled: true`. Native is responsive — the same code
-   can go in all three sizes.
-4. Rebuild, redeploy, and live-check fill at mobile/tablet/desktop.
-   Save every unit ID/code back into this README so the panel never has
-   to be reopened to fetch them.
+| Slot | Size | Unit ID | Key |
+|---|---|---|---|
+| leaderboard.mobile | 320x50 | 33091759 | 8b8a67a6b8359b5d50a1dfcf661aefc3 |
+| leaderboard.tablet | 468x60 | 33091755 | 6f739aa414aea35f598eb837e8efc4cf |
+| leaderboard.desktop | 728x90 | 33091760 | e35e3e8ed641bf6ca55c74c5fbac4515 |
+| native (all screens) | responsive | 33091754 | 0c81a67b1e57a8e289365369d700ad3a |
+| box (all screens) | 300x250 | 33091756 | 7bd59187fe49a8280c0a46267046cb99 |
+| railLeft.desktop | 160x600 | 33091758 | 3592ed576f71d60e70349b60903da3ce |
+| railRight.desktop | 160x300 | 33091757 | 9a5d7415fffaf118ec7e46a1a0385b06 |
 
-While `enabled` is `false` (or a code is empty), **no ad script loads
-and slots render nothing** — zero layout shift.
+Banner invoke host: `https://bauval.org/22/<key>`; native:
+`https://bauval.org/21/<key>` + container div. Never click your own ads.
 
 ## Cache system + loading design
 
@@ -158,24 +157,22 @@ is stored on a server, and there is **no save/bookmark option**.
   fade-in on viewport entry; inline brand spinners on async
   buttons. `prefers-reduced-motion` disables the animations.
 
-## Firebase login (code ready, console setup pending)
+## Firebase login (LIVE config)
 
 Optional accounts: Google + Email/Password sign-in and a `/profile/`
-page (account info only). No save/bookmark option, no Firestore, no
-reader database. Guides are fully usable without an account. While
-`lib/firebase-config.ts` is empty, login UI is hidden.
+page (account info only). No save/bookmark option, no Firestore use,
+no reader database. Guides are fully usable without an account.
 
-Console setup (owner's Chrome, project `homerepairhow`):
+Console setup DONE 2026-12-25 (owner's Chrome, project `homerepairhow`):
+Web app registered and config filled in `lib/firebase-config.ts`;
+Google + Email/Password enabled; authorized domains confirmed
+(`homerepairhow.web.app`, `homerepairhow.firebaseapp.com`, `localhost`).
+A Firestore database exists in the console from before the
+no-Firestore order — it is unused and code must not use it.
 
-1. Project settings > Your apps > add a **Web app**, copy its config
-   into `lib/firebase-config.ts` (`FIREBASE_CONFIG`).
-2. Authentication > Sign-in method: enable **Google** and
-   **Email/Password**.
-3. Authentication > Settings > Authorized domains: confirm
-   `homerepairhow.web.app` and `homerepairhow.firebaseapp.com` are
-   listed (add `localhost` for local testing).
-4. Rebuild + redeploy hosting, then test: sign up with full name,
-   check `/profile/`, delete a test account.
+Search Console: verification meta tag is in `app/layout.tsx`
+(`verification.google`). After deploy, verify the property and submit
+`https://homerepairhow.web.app/sitemap.xml` (pending parent round).
 
 Firebase Analytics is intentionally not initialized. Analytics config
 in `lib/site-config.ts` stays off unless the owner orders it (update
@@ -204,8 +201,8 @@ These are owner decisions/reviews that remain:
 |---|------|-------|
 | 1 | Custom domain to replace `https://homerepairhow.web.app` (optional; site is live on web.app) | `lib/site-config.ts` → `siteUrl` |
 | 2 | Legal entity name, business address, jurisdiction (confirm; then add to Privacy/Terms if required) | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` (config only, not rendered) |
-| 3 | Adsterra listing for homerepairhow.web.app + unit codes + enable flag | `lib/site-config.ts` → `ads.adsterra` (see Adsterra section above) |
-| 3b | Firebase console setup: web app config + Auth providers (no Firestore) | `lib/firebase-config.ts` (see Firebase section above) |
+| 3 | ~~Adsterra listing + codes~~ — done 2026-12-25, website ID 6313324, enabled | `lib/site-config.ts` → `ads.adsterra` |
+| 3b | ~~Firebase console setup~~ — done 2026-12-25; Search Console verify + sitemap submit after deploy | `lib/firebase-config.ts`, `app/layout.tsx` |
 | 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
 | 5 | ~~Affiliate links~~ — dropped by owner 2026-12-25 (Affiliate Disclosure page removed) | — |
 | 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |

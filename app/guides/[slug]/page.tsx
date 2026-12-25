@@ -49,6 +49,8 @@ import { categoryIcons } from '@/components/category-icons';
 import { getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
 import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
+import { blogPosts } from '@/lib/blog';
 
 export function generateStaticParams() {
   return guides.map((g) => ({ slug: g.slug }));
@@ -66,13 +68,7 @@ export async function generateMetadata({
     title: guide.title,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}/` },
-    openGraph: {
-      type: 'article',
-      title: guide.title,
-      description: guide.description,
-      url: `/guides/${guide.slug}/`,
-      modifiedTime: guide.updated,
-    },
+    ...socialCards(guide.title, guide.description, `/guides/${guide.slug}/`, 'article'),
   };
 }
 
@@ -151,6 +147,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const index = guides.findIndex((g) => g.slug === guide.slug);
   const prev = guides[index - 1];
   const next = guides[index + 1];
+  const relatedTips = blogPosts.filter((p) => p.relatedGuide === guide.slug).slice(0, 3);
   const related = [
     ...guidesInCategory(guide.category).filter((g) => g.slug !== guide.slug),
     ...guides.filter((g) => g.category !== guide.category),
@@ -187,6 +184,24 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           mainEntityOfPage: url,
           author: { '@type': 'Person', name: siteConfig.author.name },
           publisher: { '@type': 'Organization', name: siteConfig.name, url: `${siteConfig.siteUrl}/` },
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: guide.title,
+          description: guide.description,
+          url,
+          inLanguage: 'en-US',
+          supply: guide.tools.map((t) => ({ '@type': 'HowToSupply', name: t })),
+          step: guide.steps.map((s, i) => ({
+            '@type': 'HowToStep',
+            position: i + 1,
+            name: s.heading,
+            text: s.text,
+            url: `${url}#steps`,
+          })),
         }}
       />
       <JsonLd
@@ -684,6 +699,34 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </span>
         )}
       </nav>
+
+      {/* Related repair tips (internal links to the blog) */}
+      {relatedTips.length > 0 && (
+        <section className="no-print mt-12" aria-label="Related repair tips">
+          <p className="spec text-accentdark">Short reads</p>
+          <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+            Related repair tips
+          </h2>
+          <ul className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
+            {relatedTips.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/blog/${p.slug}/`}
+                  className="group flex items-center justify-between gap-4 px-5 py-4 no-underline transition-colors hover:bg-accentsoft"
+                >
+                  <span>
+                    <span className="spec block text-muted">{p.category} tip</span>
+                    <span className="mt-0.5 block font-display text-lg font-semibold text-ink group-hover:text-accentdark">
+                      {p.title}
+                    </span>
+                  </span>
+                  <ArrowRight size={18} aria-hidden className="flex-none text-accentdark" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Related guides */}
       <section className="no-print mt-12" aria-label="Related guides">

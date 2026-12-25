@@ -18,6 +18,7 @@ import { BLOG_DATE, blogPosts, getPost, readingMinutes, relatedPosts, type TipAc
 import { getGuide } from '@/lib/guides';
 import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -35,14 +36,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}/` },
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.description,
-      url: `/blog/${post.slug}/`,
-      publishedTime: BLOG_DATE,
-      modifiedTime: BLOG_DATE,
-    },
+    ...socialCards(post.title, post.description, `/blog/${post.slug}/`, 'article'),
   };
 }
 

@@ -10,6 +10,7 @@ import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, getCategory, guidesInCategory } from '@/lib/guides';
 import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 // Only categories with at least 2 guides get a page (per brief).
 export function generateStaticParams() {
@@ -28,6 +29,11 @@ export async function generateMetadata({
     title: `${category.name} Repair Guides`,
     description: category.description,
     alternates: { canonical: `/category/${category.slug}/` },
+    ...socialCards(
+      `${category.name} Repair Guides`,
+      category.description,
+      `/category/${category.slug}/`,
+    ),
   };
 }
 

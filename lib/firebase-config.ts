@@ -10,23 +10,21 @@
 // The Firebase web apiKey is a public identifier, not a secret.
 // Security comes from the authorized-domains list in the console.
 //
-// Console setup still needed (owner's Chrome):
-//   1. Register a Web app in project "homerepairhow", paste config.
-//   2. Authentication > Sign-in method: enable Google and
-//      Email/Password.
-//   3. Authentication > Settings > Authorized domains: make sure
-//      homerepairhow.web.app and homerepairhow.firebaseapp.com
-//      are listed (add localhost for local testing).
+// Console setup DONE 2026-12-25 (owner's Chrome): Web app
+// registered, Google + Email/Password enabled, authorized domains
+// confirmed (homerepairhow.web.app, homerepairhow.firebaseapp.com,
+// localhost). A Firestore database exists in the console from
+// before the no-Firestore order — this code must not use it.
 // Firebase Analytics is intentionally NOT initialized anywhere.
 // ============================================================
 
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyCvM0z5CTlkluQMioAFE3WsG5NbvtStSKg',
+  authDomain: 'homerepairhow.firebaseapp.com',
+  projectId: 'homerepairhow',
+  storageBucket: 'homerepairhow.firebasestorage.app',
+  messagingSenderId: '832804421399',
+  appId: '1:832804421399:web:90d04008c68c277fa04152',
 };
 
 export const isFirebaseConfigured = () =>

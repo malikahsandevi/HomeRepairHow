@@ -39,11 +39,20 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: siteConfig.name,
+    locale: 'en_US',
     title: 'HomeRepairHow — Step-by-Step Home Repair Guides',
     description: siteConfig.description,
     url: '/',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'HomeRepairHow — step-by-step home repair guides' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'HomeRepairHow — Step-by-Step Home Repair Guides',
+    description: siteConfig.description,
+    images: ['/og.png'],
   },
   icons: { icon: '/favicon.svg' },
+  verification: { google: '7IpyhSDkVzuRTd--TD9Kouiz707yVT0TTRFmbwzQGTk' },
 };
 
 // Set the theme before first paint: saved choice wins, otherwise the

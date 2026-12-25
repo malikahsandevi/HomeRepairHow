@@ -47,13 +47,36 @@ export const siteConfig = {
     // and paste the code for that screen. Native units are responsive
     // — the same code can go in all three sizes.
     adsterra: {
-      enabled: false,
+      // LIVE codes (2026-12-25): website ID 6313324, Approved, adult
+      // ads off. Unit IDs/keys are saved in README — do not reopen
+      // the Adsterra panel to fetch them.
+      enabled: true,
       units: {
-        leaderboard: { mobile: '', tablet: '', desktop: '' },
-        native: { mobile: '', tablet: '', desktop: '' },
-        box: { mobile: '', tablet: '', desktop: '' },
-        railLeft: { mobile: '', tablet: '', desktop: '' },
-        railRight: { mobile: '', tablet: '', desktop: '' },
+        leaderboard: {
+          mobile: "<script>atOptions={'key':'8b8a67a6b8359b5d50a1dfcf661aefc3','format':'iframe','height':50,'width':320,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/8b8a67a6b8359b5d50a1dfcf661aefc3\"></script>",
+          tablet: "<script>atOptions={'key':'6f739aa414aea35f598eb837e8efc4cf','format':'iframe','height':60,'width':468,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/6f739aa414aea35f598eb837e8efc4cf\"></script>",
+          desktop: "<script>atOptions={'key':'e35e3e8ed641bf6ca55c74c5fbac4515','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/e35e3e8ed641bf6ca55c74c5fbac4515\"></script>",
+        },
+        native: {
+          mobile: "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/0c81a67b1e57a8e289365369d700ad3a\"></script><div id=\"container-0c81a67b1e57a8e289365369d700ad3a\"></div>",
+          tablet: "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/0c81a67b1e57a8e289365369d700ad3a\"></script><div id=\"container-0c81a67b1e57a8e289365369d700ad3a\"></div>",
+          desktop: "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/0c81a67b1e57a8e289365369d700ad3a\"></script><div id=\"container-0c81a67b1e57a8e289365369d700ad3a\"></div>",
+        },
+        box: {
+          mobile: "<script>atOptions={'key':'7bd59187fe49a8280c0a46267046cb99','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/7bd59187fe49a8280c0a46267046cb99\"></script>",
+          tablet: "<script>atOptions={'key':'7bd59187fe49a8280c0a46267046cb99','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/7bd59187fe49a8280c0a46267046cb99\"></script>",
+          desktop: "<script>atOptions={'key':'7bd59187fe49a8280c0a46267046cb99','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/7bd59187fe49a8280c0a46267046cb99\"></script>",
+        },
+        railLeft: {
+          mobile: '',
+          tablet: '',
+          desktop: "<script>atOptions={'key':'3592ed576f71d60e70349b60903da3ce','format':'iframe','height':600,'width':160,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/3592ed576f71d60e70349b60903da3ce\"></script>",
+        },
+        railRight: {
+          mobile: '',
+          tablet: '',
+          desktop: "<script>atOptions={'key':'9a5d7415fffaf118ec7e46a1a0385b06','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/9a5d7415fffaf118ec7e46a1a0385b06\"></script>",
+        },
       },
     },
   },

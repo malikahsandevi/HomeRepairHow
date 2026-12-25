@@ -92,6 +92,20 @@ for (const [route, file] of routes) {
     else if (canonical !== SITE_URL + route) fail(`${route}: canonical ${canonical} != ${SITE_URL + route}`);
   }
 
+  // social cards: OG image + Twitter card on every indexable page
+  if (!isNotFound) {
+    if (!html.includes(`property="og:image" content="${SITE_URL}/og.png"`)) {
+      fail(`${route}: missing absolute og:image`);
+    }
+    if (!html.includes('name="twitter:card" content="summary_large_image"')) {
+      fail(`${route}: missing twitter summary_large_image card`);
+    }
+  }
+  // guides carry HowTo structured data
+  if (route.startsWith('/guides/') && !html.includes('"@type":"HowTo"')) {
+    fail(`${route}: missing HowTo JSON-LD`);
+  }
+
   // internal links resolve
   for (const m of html.matchAll(/href="(\/[^"]*)"/g)) {
     internalLinks++;

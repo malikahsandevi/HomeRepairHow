@@ -20,12 +20,18 @@ import { DifficultyMeter, formatDate, formatDateShort } from '@/components/Guide
 import { toIndexItem } from '@/lib/index-items';
 import { activeCategories, getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
+import { socialCards } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'HomeRepairHow — Step-by-Step Home Repair Guides',
   description:
     'Safety-first, step-by-step home repair guides for US homeowners and renters: toilets, drains, drywall, doors, GFCI outlets, and smoke alarms.',
   alternates: { canonical: '/' },
+  ...socialCards(
+    'HomeRepairHow — Step-by-Step Home Repair Guides',
+    'Safety-first, step-by-step home repair guides for US homeowners and renters: toilets, drains, drywall, doors, GFCI outlets, and smoke alarms.',
+    '/',
+  ),
 };
 
 export default function HomePage() {
@@ -45,6 +51,18 @@ export default function HomePage() {
           url: `${siteConfig.siteUrl}/`,
           description: siteConfig.description,
           founder: { '@type': 'Person', name: siteConfig.author.name },
+          logo: `${siteConfig.siteUrl}/og.png`,
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: siteConfig.name,
+          url: `${siteConfig.siteUrl}/`,
+          description: siteConfig.description,
+          inLanguage: 'en-US',
+          publisher: { '@type': 'Organization', name: siteConfig.name, url: `${siteConfig.siteUrl}/` },
         }}
       />
 
