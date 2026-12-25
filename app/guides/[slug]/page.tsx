@@ -2,20 +2,25 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
-  AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   CalendarCheck,
-  CheckCircle2,
   ChevronRight,
+  CircleX,
   Clock,
-  Gauge,
+  ExternalLink,
   PhoneCall,
+  ShieldAlert,
   Wrench,
-  XCircle,
 } from 'lucide-react';
-import GuideCard from '@/components/GuideCard';
+import { PrintButton } from '@/components/ActionButtons';
+import FaqAccordion from '@/components/FaqAccordion';
+import GuideRow, { DifficultyMeter, formatDate } from '@/components/GuideRow';
 import JsonLd from '@/components/JsonLd';
+import ToolsChecklist from '@/components/ToolsChecklist';
+import { categoryIcons } from '@/components/category-icons';
 import { getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
+import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
 
 export function generateStaticParams() {
@@ -44,13 +49,27 @@ export async function generateMetadata({
   };
 }
 
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
+const TOC = [
+  ['safety', 'Safety first'],
+  ['short-answer', 'The short answer'],
+  ['tools', 'Tools and materials'],
+  ['time-difficulty', 'Time and difficulty'],
+  ['steps', 'Step by step'],
+  ['call-professional', 'When to call a professional'],
+  ['common-mistakes', 'Common mistakes'],
+  ['sources', 'Sources'],
+  ['faq', 'Questions'],
+] as const;
+
+function SectionTitle({ n, children }: { n: string; children: string }) {
+  return (
+    <div className="flex items-baseline gap-3">
+      <span className="font-mono text-sm font-bold text-accentdark tabular-nums">{n}</span>
+      <h2 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-[1.7rem]">
+        {children}
+      </h2>
+    </div>
+  );
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -58,11 +77,18 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const guide = getGuide(slug);
   if (!guide) notFound();
   const category = getCategory(guide.category);
-  const related = guidesInCategory(guide.category).filter((g) => g.slug !== guide.slug);
+  const CategoryIcon = categoryIcons[guide.category];
+  const index = guides.findIndex((g) => g.slug === guide.slug);
+  const prev = guides[index - 1];
+  const next = guides[index + 1];
+  const related = [
+    ...guidesInCategory(guide.category).filter((g) => g.slug !== guide.slug),
+    ...guides.filter((g) => g.category !== guide.category),
+  ].slice(0, 3);
   const url = `${siteConfig.siteUrl}/guides/${guide.slug}/`;
 
   return (
-    <article className="wrap py-10">
+    <article className="wrap py-8 sm:py-10">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -104,46 +130,128 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         }}
       />
 
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted">
-        <Link href="/" className="no-underline hover:text-brand-dark hover:underline">Home</Link>
+      <nav aria-label="Breadcrumb" className="no-print flex flex-wrap items-center gap-1 text-sm text-muted">
+        <Link href="/" className="font-medium no-underline hover:text-accentdark hover:underline hover:underline-offset-4">
+          Guide index
+        </Link>
         <ChevronRight size={14} aria-hidden />
-        <Link href={`/category/${guide.category}/`} className="no-underline hover:text-brand-dark hover:underline">
+        <Link
+          href={`/category/${guide.category}/`}
+          className="font-medium no-underline hover:text-accentdark hover:underline hover:underline-offset-4"
+        >
           {category?.name}
         </Link>
         <ChevronRight size={14} aria-hidden />
-        <span aria-current="page" className="font-medium text-ink">{guide.title}</span>
+        <span aria-current="page" className="font-semibold text-ink">
+          {guide.title}
+        </span>
       </nav>
 
       {/* 1. Title + last reviewed date */}
-      <header data-section="title" className="mt-6 max-w-3xl">
-        <p className="text-xs font-semibold tracking-wide text-brand uppercase">{category?.name}</p>
-        <h1 className="mt-2 text-3xl leading-tight font-extrabold tracking-tight text-ink md:text-4xl">
+      <header data-section="title" className="mt-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="stamp text-green">
+            <CategoryIcon size={13} aria-hidden /> {category?.name}
+          </span>
+          <span className="stamp text-accentdark">{guide.difficulty} job</span>
+          <span className="spec text-muted">
+            Guide No. {String(index + 1).padStart(2, '0')} of {guides.length}
+          </span>
+        </div>
+        <h1 className="mt-4 font-display text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl">
           {guide.title}
         </h1>
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-dashed border-linestrong py-3 text-sm font-medium text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarCheck size={15} aria-hidden />
-            Last reviewed: <time dateTime={guide.updated}>{formatDate(guide.updated)}</time>
+            <CalendarCheck size={15} className="text-green" aria-hidden />
+            Last reviewed: <time dateTime={guide.updated} className="text-ink">{formatDate(guide.updated)}</time>
           </span>
-          <span>By {siteConfig.author.name}, {siteConfig.author.role.toLowerCase()}</span>
-        </p>
+          <span className="inline-flex items-center gap-1.5">
+            <Clock size={15} className="text-green" aria-hidden /> {guide.time}
+          </span>
+          <DifficultyMeter difficulty={guide.difficulty} />
+          <span>
+            By {siteConfig.author.name}, {siteConfig.author.role.toLowerCase()}
+          </span>
+          <PrintButton className="ml-auto min-h-10 px-4 py-2 text-sm" />
+        </div>
       </header>
 
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="min-w-0 max-w-3xl">
+      {/* Mobile jump chips */}
+      <nav aria-label="In this guide" className="no-print chip-scroll -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
+        {TOC.map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className="flex-none rounded-full border border-linestrong bg-card px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-ink2 no-underline transition-colors hover:border-ink hover:bg-accentsoft hover:text-accentdark"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="guide-layout mt-8 grid items-start gap-8 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-10">
+        {/* Sticky contents rail */}
+        <aside className="no-print sticky top-24 hidden lg:block">
+          <div className="panel-soft overflow-hidden">
+            <p className="spec border-b border-dashed border-linestrong bg-paper2 px-4 py-3 text-muted">
+              In this guide
+            </p>
+            <ol className="divide-y divide-dashed divide-line">
+              {TOC.map(([id, label], i) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-ink2 no-underline transition-colors hover:bg-accentsoft hover:text-accentdark"
+                  >
+                    <span className="font-mono text-xs font-bold text-accentdark tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <div className="border-t border-dashed border-linestrong p-4">
+              <PrintButton className="w-full" />
+              <p className="mt-3 text-xs leading-relaxed text-muted">
+                Prints as a one-job checklist: safety, tools, steps and sources.
+              </p>
+            </div>
+          </div>
+          <div className="panel-soft mt-4 p-4 text-xs leading-relaxed text-muted">
+            <p className="spec text-muted">About the author</p>
+            <p className="mt-2">
+              {siteConfig.author.note} Guides are researched from the sources listed on each page.
+            </p>
+            <Link
+              href="/editorial-policy/"
+              className="mt-2 inline-flex items-center gap-1 font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4"
+            >
+              Editorial Policy <ArrowRight size={13} aria-hidden />
+            </Link>
+          </div>
+        </aside>
+
+        <div className="guide-main min-w-0">
           {/* 2. Safety warning box */}
           <section
             data-section="safety"
+            id="safety"
             aria-label="Safety warning"
-            className="rounded-2xl border border-amber-300 bg-amber-50 p-5"
+            className="scroll-mt-24 rounded-[6px] border-2 border-accent bg-safetybg p-5 text-safetyink sm:p-6"
+            style={{ boxShadow: 'var(--hard-shadow-sm)' }}
           >
-            <h2 className="flex items-center gap-2 text-base font-bold text-amber-900">
-              <AlertTriangle size={19} aria-hidden /> Safety first — read before you start
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-amber-950">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-start gap-2.5 font-display text-xl font-semibold sm:items-center">
+                <ShieldAlert size={22} className="mt-0.5 flex-none sm:mt-0" aria-hidden /> Safety first — read before you start
+              </h2>
+              <span className="stamp">Do not skip</span>
+            </div>
+            <ul className="mt-4 space-y-2.5 leading-relaxed">
               {guide.safety.map((s) => (
-                <li key={s} className="flex gap-2">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600" />
+                <li key={s} className="flex gap-2.5">
+                  <span aria-hidden className="mt-[0.55rem] h-2 w-2 flex-none rotate-45 bg-accent" />
                   <span>{s}</span>
                 </li>
               ))}
@@ -151,28 +259,28 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 3. Short answer */}
-          <section data-section="short-answer" className="mt-8">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">The short answer</h2>
-            <p className="mt-3 leading-relaxed text-ink-2">{guide.shortAnswer}</p>
+          <section data-section="short-answer" id="short-answer" className="mt-10 scroll-mt-24">
+            <SectionTitle n="01">The short answer</SectionTitle>
+            <div className="panel-soft mt-4 border-l-4 border-l-green p-5 sm:p-6">
+              <p className="text-[1.05rem] leading-relaxed text-ink2">{guide.shortAnswer}</p>
+            </div>
           </section>
 
           {/* 4. Tools and materials (+ affiliate disclosure line near tools) */}
-          <section data-section="tools" className="mt-8">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
-              <Wrench size={20} className="text-brand" aria-hidden /> Tools and materials
-            </h2>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {guide.tools.map((t) => (
-                <li key={t} className="flex gap-2 rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-ink-2">
-                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                  <span>{t}</span>
-                </li>
-              ))}
-            </ul>
+          <section data-section="tools" id="tools" className="mt-10 scroll-mt-24">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SectionTitle n="02">Tools and materials</SectionTitle>
+              <span className="spec inline-flex items-center gap-1.5 text-muted">
+                <Wrench size={14} aria-hidden /> Tick each item as you gather it
+              </span>
+            </div>
+            <div className="mt-4">
+              <ToolsChecklist tools={guide.tools} />
+            </div>
             <p className="mt-3 text-xs leading-relaxed text-muted">
               Product names above are generic. This site may earn a commission from affiliate
               links in the future; no affiliate links are live yet. See our{' '}
-              <Link href="/affiliate-disclosure/" className="font-medium text-brand-dark underline">
+              <Link href="/affiliate-disclosure/" className="font-semibold text-accentdark underline underline-offset-2">
                 Affiliate Disclosure
               </Link>
               .
@@ -180,33 +288,47 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 5. Estimated time and difficulty */}
-          <section data-section="time-difficulty" className="mt-8">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">Time and difficulty</h2>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <p className="inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-dark">
-                <Clock size={16} aria-hidden /> Estimated time: {guide.time}
-              </p>
-              <p className="inline-flex items-center gap-2 rounded-xl bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-dark">
-                <Gauge size={16} aria-hidden /> Difficulty: {guide.difficulty}
-              </p>
+          <section data-section="time-difficulty" id="time-difficulty" className="mt-10 scroll-mt-24">
+            <SectionTitle n="03">Time and difficulty</SectionTitle>
+            <div className="panel-soft mt-4 grid divide-y divide-dashed divide-linestrong sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              <div className="p-5">
+                <p className="spec flex items-center gap-1.5 text-muted">
+                  <Clock size={14} aria-hidden /> Estimated time
+                </p>
+                <p className="mt-2 font-display text-xl font-semibold text-ink">{guide.time}</p>
+              </div>
+              <div className="p-5">
+                <p className="spec text-muted">Difficulty</p>
+                <p className="mt-2 flex items-center gap-3 font-display text-xl font-semibold text-ink">
+                  {guide.difficulty}
+                  <DifficultyMeter difficulty={guide.difficulty} showLabel={false} />
+                </p>
+              </div>
             </div>
           </section>
 
           {/* 6. Numbered steps */}
-          <section data-section="steps" className="mt-10">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">Step by step</h2>
-            <ol className="mt-5 space-y-6">
+          <section data-section="steps" id="steps" className="mt-10 scroll-mt-24">
+            <SectionTitle n="04">Step by step</SectionTitle>
+            <ol className="relative mt-6 space-y-0">
               {guide.steps.map((step, i) => (
-                <li key={step.heading} className="flex gap-4">
+                <li key={step.heading} className="relative flex gap-4 pb-7 last:pb-0 sm:gap-5">
+                  {i < guide.steps.length - 1 && (
+                    <span
+                      aria-hidden
+                      className="absolute top-12 bottom-0 left-[1.3125rem] border-l-2 border-dashed border-linestrong"
+                    />
+                  )}
                   <span
                     aria-hidden
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white"
+                    className="z-10 flex h-11 w-11 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-accent font-mono text-base font-bold tabular-nums"
+                    style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
                   >
                     {i + 1}
                   </span>
-                  <div className="min-w-0">
-                    <h3 className="font-bold text-ink">{step.heading}</h3>
-                    <p className="mt-1.5 leading-relaxed text-ink-2">{step.text}</p>
+                  <div className="min-w-0 pt-1.5">
+                    <h3 className="font-display text-xl font-semibold text-ink">{step.heading}</h3>
+                    <p className="mt-1.5 leading-relaxed text-ink2">{step.text}</p>
                   </div>
                 </li>
               ))}
@@ -216,34 +338,36 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           {/* 7. When to call a professional */}
           <section
             data-section="call-professional"
-            className="mt-10 rounded-2xl border border-red-200 bg-red-50 p-5"
+            id="call-professional"
+            className="mt-10 scroll-mt-24 rounded-[6px] border-2 border-danger bg-dangersoft p-5 sm:p-6"
           >
-            <h2 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-red-900">
-              <PhoneCall size={19} aria-hidden /> When to call a professional
-            </h2>
-            <p className="mt-2 text-sm text-red-950">
-              Stop and hire a licensed professional if any of these apply:
-            </p>
-            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-red-950">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-start gap-2.5 font-display text-xl font-semibold text-danger sm:items-center">
+                <PhoneCall size={21} className="mt-0.5 flex-none sm:mt-0" aria-hidden /> When to call a professional
+              </h2>
+              <span className="stamp text-danger">Stop conditions</span>
+            </div>
+            <p className="mt-3 font-medium text-ink">Stop and hire a licensed professional if any of these apply:</p>
+            <ul className="mt-3 space-y-2.5 leading-relaxed text-ink2">
               {guide.callProfessional.map((s) => (
-                <li key={s} className="flex gap-2">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
+                <li key={s} className="flex gap-2.5">
+                  <span aria-hidden className="mt-[0.55rem] h-2 w-2 flex-none rotate-45 bg-danger" />
                   <span>{s}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-red-950">
+            <p className="mt-4 border-t border-dashed border-danger/50 pt-3 font-semibold text-ink">
               Never work on live circuits, gas lines, or load-bearing walls yourself.
             </p>
           </section>
 
           {/* 8. Common mistakes */}
-          <section data-section="common-mistakes" className="mt-10">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">Common mistakes</h2>
-            <ul className="mt-3 space-y-2.5">
+          <section data-section="common-mistakes" id="common-mistakes" className="mt-10 scroll-mt-24">
+            <SectionTitle n="05">Common mistakes</SectionTitle>
+            <ul className="panel-soft mt-4 divide-y divide-dashed divide-line overflow-hidden">
               {guide.commonMistakes.map((m) => (
-                <li key={m} className="flex gap-2.5 leading-relaxed text-ink-2">
-                  <XCircle size={17} className="mt-1 shrink-0 text-red-500" aria-hidden />
+                <li key={m} className="flex gap-3 px-5 py-3.5 leading-relaxed text-ink2">
+                  <CircleX size={18} className="mt-1 flex-none text-danger" aria-hidden />
                   <span>{m}</span>
                 </li>
               ))}
@@ -251,21 +375,27 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 9. Sources */}
-          <section data-section="sources" className="mt-10">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">Sources</h2>
-            <p className="mt-2 text-sm text-muted">
+          <section data-section="sources" id="sources" className="mt-10 scroll-mt-24">
+            <SectionTitle n="06">Sources</SectionTitle>
+            <p className="mt-3 text-sm text-muted">
               This guide was researched from these manufacturer and official sources:
             </p>
-            <ul className="mt-3 space-y-2">
-              {guide.sources.map((s) => (
+            <ul className="panel-soft mt-3 divide-y divide-dashed divide-line overflow-hidden">
+              {guide.sources.map((s, i) => (
                 <li key={s.url}>
                   <a
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium break-words text-brand-dark underline decoration-brand/40 underline-offset-2 hover:decoration-brand"
+                    className="group flex items-center gap-3 px-5 py-3.5 no-underline transition-colors hover:bg-accentsoft"
                   >
-                    {s.label}
+                    <span className="font-mono text-xs font-bold text-accentdark tabular-nums">
+                      S{String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold break-words text-ink group-hover:text-accentdark">
+                      {s.label}
+                    </span>
+                    <ExternalLink size={15} className="flex-none text-muted" aria-hidden />
                   </a>
                 </li>
               ))}
@@ -273,15 +403,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 10. Affiliate disclosure */}
-          <section data-section="affiliate-disclosure" className="mt-10 rounded-2xl border border-line bg-card p-5">
-            <h2 className="text-base font-bold text-ink">Affiliate disclosure</h2>
+          <section
+            data-section="affiliate-disclosure"
+            id="affiliate-disclosure"
+            className="no-print panel-soft mt-10 scroll-mt-24 p-5 sm:p-6"
+          >
+            <p className="spec text-muted">Affiliate disclosure</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               HomeRepairHow may earn a commission if you buy tools or materials through affiliate
               links on this site, at no extra cost to you. No affiliate links are live yet; they
               will only be added after affiliate program approval, next to products that are
               genuinely useful for the step. We never claim to have tested a product we have not
               tested. Read the full{' '}
-              <Link href="/affiliate-disclosure/" className="font-medium text-brand-dark underline">
+              <Link href="/affiliate-disclosure/" className="font-semibold text-accentdark underline underline-offset-2">
                 Affiliate Disclosure
               </Link>
               .
@@ -289,59 +423,63 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </section>
 
           {/* 11. FAQ */}
-          <section data-section="faq" className="mt-10">
-            <h2 className="text-xl font-extrabold tracking-tight text-ink">Frequently asked questions</h2>
-            <div className="mt-4 space-y-3">
-              {guide.faqs.map((f) => (
-                <details key={f.question} className="group rounded-2xl border border-line bg-card px-5 py-4">
-                  <summary className="cursor-pointer list-none font-bold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
-                    {f.question}
-                  </summary>
-                  <p className="mt-2 leading-relaxed text-ink-2">{f.answer}</p>
-                </details>
-              ))}
+          <section data-section="faq" id="faq" className="no-print mt-10 scroll-mt-24">
+            <SectionTitle n="07">Frequently asked questions</SectionTitle>
+            <div className="mt-4">
+              <FaqAccordion faqs={guide.faqs} idPrefix={guide.slug} />
             </div>
           </section>
         </div>
-
-        <aside className="rounded-2xl border border-line bg-card p-5 lg:sticky lg:top-24">
-          <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">More in {category?.name}</h2>
-          <ul className="mt-3 space-y-3">
-            {related.map((g) => (
-              <li key={g.slug}>
-                <Link
-                  href={`/guides/${g.slug}/`}
-                  className="group flex items-start justify-between gap-2 text-sm font-semibold text-ink no-underline hover:text-brand-dark"
-                >
-                  <span>{g.title}</span>
-                  <ArrowRight size={15} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">
-            <p>
-              <strong className="text-ink">About the author:</strong> {siteConfig.author.note}{' '}
-              Guides are researched from the sources listed on each page. See our{' '}
-              <Link href="/editorial-policy/" className="font-medium text-brand-dark underline">
-                Editorial Policy
-              </Link>
-              .
-            </p>
-          </div>
-        </aside>
       </div>
 
-      {related.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-2xl font-extrabold tracking-tight text-ink">Related guides</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((g) => (
-              <GuideCard key={g.slug} guide={g} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Prev / next in the index */}
+      <nav aria-label="More guides" className="no-print mt-14 grid gap-4 sm:grid-cols-2">
+        {prev ? (
+          <Link href={`/guides/${prev.slug}/`} className="panel-soft group p-5 no-underline transition-colors hover:bg-accentsoft">
+            <span className="spec inline-flex items-center gap-1.5 text-muted">
+              <ArrowLeft size={14} aria-hidden /> Previous guide
+            </span>
+            <span className="mt-2 block font-display text-xl font-semibold text-ink group-hover:text-accentdark">
+              {prev.title}
+            </span>
+          </Link>
+        ) : (
+          <span className="panel-soft hidden p-5 sm:block" aria-hidden>
+            <span className="spec text-muted">Start of the index</span>
+            <span className="mt-2 block font-display text-xl font-semibold text-muted">
+              This is guide No. 01
+            </span>
+          </span>
+        )}
+        {next ? (
+          <Link href={`/guides/${next.slug}/`} className="panel-soft group p-5 text-right no-underline transition-colors hover:bg-accentsoft">
+            <span className="spec inline-flex items-center gap-1.5 text-muted">
+              Next guide <ArrowRight size={14} aria-hidden />
+            </span>
+            <span className="mt-2 block font-display text-xl font-semibold text-ink group-hover:text-accentdark">
+              {next.title}
+            </span>
+          </Link>
+        ) : (
+          <span className="panel-soft hidden p-5 text-right sm:block" aria-hidden>
+            <span className="spec text-muted">End of the index</span>
+            <span className="mt-2 block font-display text-xl font-semibold text-muted">
+              This is the last guide
+            </span>
+          </span>
+        )}
+      </nav>
+
+      {/* Related guides */}
+      <section className="no-print mt-12" aria-label="Related guides">
+        <p className="spec text-accentdark">Keep fixing</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Related guides</h2>
+        <div className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
+          {related.map((g) => (
+            <GuideRow key={g.slug} item={toIndexItem(g.slug)} />
+          ))}
+        </div>
+      </section>
     </article>
   );
 }

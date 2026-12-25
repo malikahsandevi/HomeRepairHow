@@ -1,20 +1,29 @@
-# HomeRepairHow — v1
+# HomeRepairHow
 
 Static, fast, mobile-friendly home repair how-to site for US homeowners and
 renters. Built with **Next.js (App Router) + TypeScript + Tailwind CSS +
 Lucide icons**, exported as a fully static site (`output: 'export'`). No
 server, no database, no accounts, no comments, no login, no newsletter.
 
-> **Launch status:** this package is built and checked locally. It is **not
-> deployed**, has **no domain yet**, **no ads**, and **no live affiliate
-> links**. Launch waits on the owner items in the Placeholders list below —
-> most importantly Keyword Planner validation of the 10 topics (no search
-> volume has been verified yet), a custom domain, legal review, and a
-> qualified-person content review.
+> **Status:** live at https://homerepairhow.web.app (Firebase Hosting,
+> project `homerepairhow`; `firebase.json` + `.firebaserc` are in the repo,
+> public dir `out`). **No ads** and **no live affiliate links** yet.
+> Still open (see Placeholders): Keyword Planner validation of the 10
+> topics (no search volume verified yet), a custom domain to replace the
+> web.app URL, legal review, and a qualified-person content review.
+>
+> **Design:** "workshop manual / repair handbook" — cream paper, ink-green
+> text, safety-orange accent, deep-green secondary, Fraunces display serif
+> + Inter + IBM Plex Mono spec labels, stamp badges, dashed cut-lines.
+> Light and dark themes (single header icon button, choice persisted).
+> The home page is guides-first: "What's broken?" finder + numbered
+> guide index (table of contents), never service cards. Guide pages
+> print as a clean checklist sheet.
 
 ## What's inside
 
-- **Home** — intro, 4 categories, all 10 guides
+- **Home** — handbook cover, "What's broken?" guide finder (live search +
+  chapter tabs), numbered guide index, featured guide, chapters ledger
 - **10 guides** — Plumbing (running toilet, unclog sink, unclog toilet,
   replace shower head), Walls and Drywall (patch drywall, recaulk bathtub),
   Doors and Hardware (squeaky door, loose door handle), Electrical (reset
@@ -85,8 +94,9 @@ siteUrl: 'https://your-real-domain.com',
 ```
 
 That one value drives canonical tags, `sitemap.xml`, `robots.txt`, and
-Open Graph URLs. Per the brief, do not ship on a free default subdomain —
-use a custom domain.
+Open Graph URLs. The site currently runs on the Firebase default domain
+(`https://homerepairhow.web.app`); replace it here when a custom domain
+is bought, then rebuild and redeploy.
 
 ## Turn on AdSense (one place, after approval only)
 
@@ -106,7 +116,8 @@ you serve EU visitors.
 
 Analytics works the same way (`analytics.enabled` + `measurementId` in
 the same file) and is off by default. The site currently collects no
-personal data and uses no browser storage.
+personal data; the only browser storage is the visitor's light/dark
+theme choice, kept on their own device.
 
 ## Add affiliate links (after program approval only)
 
@@ -130,20 +141,23 @@ any static host behind your custom domain, for example:
 - **Cloudflare Pages / Netlify:** build command `npm run build`, output
   directory `out`
 
-## PLACEHOLDERS — owner must fill in before launch
+## PLACEHOLDERS — owner items still open
+
+Nothing in this list is rendered on the site as placeholder text — the
+legal pages are written generically and the contact email is real.
+These are owner decisions/reviews that remain:
 
 | # | Item | Where |
 |---|------|-------|
-| 1 | Custom domain (replace `https://homerepairhow.example.com`) | `lib/site-config.ts` → `siteUrl` |
-| 2 | Contact email (replace `[contact-email]`); connect the contact form to a real handler or remove it | `lib/site-config.ts` → `contactEmail`, `app/contact/page.tsx` |
-| 3 | Legal entity name, business address, jurisdiction | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` |
-| 4 | AdSense publisher ID + enable flag (only after approval) | `lib/site-config.ts` → `ads` |
-| 5 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
-| 6 | Affiliate links + program names (only after program approval) | guide data in `lib/guides.ts`, `app/affiliate-disclosure/page.tsx` |
-| 7 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task — guides are built ready, launch waits on this |
-| 8 | Legal review of Privacy Policy and Terms of Use | owner / lawyer |
-| 9 | Qualified-person content review (licensed tradesperson per category) before launch | owner task — biggest risk on this site is wrong or dangerous advice |
-| 10 | Author details review on About page (name/background are filled honestly: software developer, not a licensed contractor — confirm wording) | `lib/site-config.ts` → `author`, `app/about/page.tsx` |
+| 1 | Custom domain to replace `https://homerepairhow.web.app` (optional; site is live on web.app) | `lib/site-config.ts` → `siteUrl` |
+| 2 | Legal entity name, business address, jurisdiction (confirm; then add to Privacy/Terms if required) | `lib/site-config.ts` → `legalEntity`, `businessAddress`, `jurisdiction` (config only, not rendered) |
+| 3 | AdSense publisher ID + enable flag (only after approval) | `lib/site-config.ts` → `ads` |
+| 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
+| 5 | Affiliate links + program names (only after program approval) | guide data in `lib/guides.ts`, `app/affiliate-disclosure/page.tsx` |
+| 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |
+| 7 | Legal review of Privacy Policy and Terms of Use | owner / lawyer |
+| 8 | Qualified-person content review (licensed tradesperson per category) | owner task — biggest risk on this site is wrong or dangerous advice |
+| 9 | Author details review on About page (name/background are filled honestly: software developer, not a licensed contractor — confirm wording) | `lib/site-config.ts` → `author`, `app/about/page.tsx` |
 
 ## Project structure
 
@@ -152,10 +166,11 @@ app/                  Routes (home, guides/[slug], category/[slug],
                       about, editorial-policy, contact, privacy-policy,
                       terms, disclaimer, affiliate-disclosure, 404,
                       sitemap.ts, robots.ts)
-components/           Header (mobile menu), Footer, GuideCard, JsonLd,
-                      StaticPage
+components/           Header (mobile menu + theme toggle), Footer,
+                      GuideFinder (search + index), GuideRow,
+                      FaqAccordion, ToolsChecklist, StaticPage, JsonLd
 lib/guides.ts         All guide + category content (typed data)
-lib/site-config.ts    Domain, contact, ads, analytics, legal placeholders
+lib/site-config.ts    Domain, contact email, ads, analytics switches
 scripts/verify.mjs    Verification battery for the static export
 public/favicon.svg
 out/                  Static export (generated by npm run build)

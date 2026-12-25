@@ -1,13 +1,24 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { Hammer, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Hammer, Menu, X } from 'lucide-react';
+import ThemeToggle from '@/components/ThemeToggle';
+import { categoryIcons } from '@/components/category-icons';
 import { activeCategories } from '@/lib/guides';
+
+const SHORT_LABELS: Record<string, string> = {
+  plumbing: 'Plumbing',
+  'walls-and-drywall': 'Walls',
+  'doors-and-hardware': 'Doors',
+  electrical: 'Electrical',
+};
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
 
   // Close the mobile menu on outside click and on Escape.
   useEffect(() => {
@@ -26,65 +37,117 @@ export default function Header() {
     };
   }, [open]);
 
-  const links = [
-    ...activeCategories().map((c) => ({ href: `/category/${c.slug}/`, label: c.name })),
-    { href: '/about/', label: 'About' },
-    { href: '/contact/', label: 'Contact' },
+  const categories = activeCategories();
+  const navLinks = [
+    { href: '/#guide-index', label: 'All guides', active: pathname === '/' },
+    ...categories.map((c) => ({
+      href: `/category/${c.slug}/`,
+      label: SHORT_LABELS[c.slug] ?? c.name,
+      active: pathname === `/category/${c.slug}/`,
+    })),
+    { href: '/about/', label: 'About', active: pathname === '/about/' },
+    { href: '/contact/', label: 'Contact', active: pathname === '/contact/' },
   ];
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-card/95 backdrop-blur">
-      <div className="wrap flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-ink no-underline">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-white">
-            <Hammer size={19} strokeWidth={2.2} aria-hidden />
+    <header
+      ref={headerRef}
+      className="site-header sticky top-0 z-40 border-b-[1.5px] border-ink backdrop-blur"
+      style={{ background: 'var(--header-bg)' }}
+    >
+      <div className="wrap flex h-[4.25rem] items-center justify-between gap-3">
+        <Link
+          href="/"
+          aria-label="HomeRepairHow — home"
+          className="flex min-w-0 items-center gap-2.5 no-underline"
+          onClick={() => setOpen(false)}
+        >
+          <span
+            className="flex h-10 w-10 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accent"
+            style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
+          >
+            <Hammer size={20} strokeWidth={2.2} aria-hidden />
           </span>
-          <span className="text-lg">
-            HomeRepair<span className="text-brand">How</span>
+          <span className="min-w-0 leading-none">
+            <span className="block font-display text-[1.12rem] font-bold tracking-tight whitespace-nowrap text-ink min-[420px]:text-[1.35rem]">
+              HomeRepair<span className="text-accentdark">How</span>
+            </span>
+            <span className="spec mt-1 hidden text-muted min-[420px]:block">
+              The DIY repair handbook
+            </span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {links.map((l) => (
+        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+          {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-ink-2 no-underline transition-colors hover:bg-brand-soft hover:text-brand-dark"
+              aria-current={l.active ? 'page' : undefined}
+              className={`rounded-[5px] px-3 py-2 text-sm font-semibold whitespace-nowrap no-underline transition-colors hover:bg-accentsoft hover:text-accentdark ${
+                l.active ? 'bg-accentsoft text-accentdark' : 'text-ink2'
+              }`}
             >
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-card text-ink lg:hidden"
-        >
-          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
-        </button>
+        <div className="flex flex-none items-center gap-2.5">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="icon-btn lg:hidden"
+          >
+            {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+          </button>
+        </div>
       </div>
 
       {open && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="border-t border-line bg-card lg:hidden"
+          className="menu-panel border-t border-dashed border-linestrong lg:hidden"
+          style={{ background: 'var(--header-bg)' }}
         >
-          <div className="wrap flex flex-col py-3">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-base font-medium text-ink no-underline hover:bg-brand-soft"
-              >
-                {l.label}
+          <div className="wrap py-4">
+            <p className="spec text-muted">Guide chapters</p>
+            <ul className="mt-2 divide-y divide-dashed divide-line">
+              {categories.map((c) => {
+                const Icon = categoryIcons[c.slug];
+                return (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/category/${c.slug}/`}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 py-3 font-display text-lg font-semibold text-ink no-underline hover:text-accentdark"
+                    >
+                      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[4px] border border-linestrong bg-greensoft text-green">
+                        <Icon size={17} aria-hidden />
+                      </span>
+                      {c.name} guides
+                      <ArrowUpRight size={17} className="ml-auto text-muted" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2.5 border-t border-dashed border-linestrong pt-4">
+              <Link href="/#guide-index" onClick={() => setOpen(false)} className="btn-primary">
+                All guides
               </Link>
-            ))}
+              <Link href="/about/" onClick={() => setOpen(false)} className="btn-ghost">
+                About
+              </Link>
+              <Link href="/contact/" onClick={() => setOpen(false)} className="btn-ghost">
+                Contact
+              </Link>
+            </div>
           </div>
         </nav>
       )}

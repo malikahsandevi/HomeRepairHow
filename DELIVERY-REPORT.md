@@ -1,3 +1,45 @@
+# HomeRepairHow — Redesign Round (2026-12-25)
+
+Owner rejected the v1 design (looked like services, style copied from
+Debtvia, standard mistakes repeated). This round rebuilt the design
+completely; content, URLs, slugs, meta, schema and sitemap are unchanged.
+Committed locally only — parent pushes and deploys.
+
+**New design:** "workshop manual / repair handbook" — cream paper,
+ink-green text, safety-orange accent, deep-green secondary, blueprint
+dotted grid, dashed cut-lines, mono spec labels, stamp badges, Fraunces
+serif headings + Inter + IBM Plex Mono. Light and dark themes via a
+single header icon button (diagonal sun/moon swap, persisted).
+
+**Home is guides-first:** handbook cover, "What's broken?" live finder
+(search + problem chips + chapter tabs + empty state), numbered guide
+index (01–10 table of contents with time/difficulty meter/reviewed
+date), featured guide spread, "How every guide works", chapters ledger,
+trust strip. No service cards or services language anywhere.
+
+**Defects fixed:** all visible placeholders/owner notes removed (real
+contact email malikahsandevi@gmail.com with mailto + copy button, no
+fake form; legal pages rewritten as clean final copy); native
+<details> FAQ replaced with a custom one-open accordion; one uniform
+container width on every page (measured edges align); whole-site audit
+at 320/360/375/768/1024/1280/1920 — zero horizontal overflow; mobile
+menu closes on outside click, Escape and link click; custom focus
+ring, scrollbars, selection, checkboxes; guide pages print as a clean
+checklist sheet (repeating @page header/footer, no nav/footer, light
+colors) with a "Print checklist" button.
+
+**Verification:** build clean; `npm run verify` passes (870 internal
+links, 22 unique titles/descriptions, 35 JSON-LD blocks, 22 sitemap
+URLs, template order on all 10 guides, placeholder/details grep = 0);
+headless screenshots home/guide/contact at 375/768/1280 + dark theme +
+mobile menu inspected; print PDF checked page by page (4 pages).
+
+Still owner items (README only, nothing rendered): keyword validation,
+custom domain, legal review + entity details, qualified-person content
+review, AdSense/affiliate approvals.
+
+---
+
 # HomeRepairHow v1 — Delivery Report
 
 Date: 2026-12-25. Status: **built and checked locally. Not deployed.**

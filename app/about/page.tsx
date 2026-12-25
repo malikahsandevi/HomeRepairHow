@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import StaticPage, { H2 } from '@/components/StaticPage';
+import StaticPage from '@/components/StaticPage';
+import { guides } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -13,10 +14,11 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <StaticPage
+      eyebrow="About the handbook"
       title="About HomeRepairHow"
-      intro="HomeRepairHow publishes step-by-step guides for small home repairs — the jobs US homeowners and renters can do safely with basic tools."
+      intro="HomeRepairHow is a handbook of step-by-step guides for small home repairs — the jobs US homeowners and renters can do safely with basic tools. It is a guide site, not a repair service: we do not book jobs or send anyone to your home."
     >
-      <H2>Who runs this site</H2>
+      <h2>Who runs this site</h2>
       <p>
         HomeRepairHow is run by {siteConfig.author.name}, a {siteConfig.author.role.toLowerCase()}.
         To be clear and honest: {siteConfig.author.note} He does not hold a trade license and does
@@ -29,7 +31,7 @@ export default function AboutPage() {
         Moen, USG, DAP, Schlage, Kwikset, and Leviton. Each guide lists its sources.
       </p>
 
-      <H2>Why this site exists</H2>
+      <h2>Why this site exists</h2>
       <p>
         Small home problems — a running toilet, a squeaky door, a chirping smoke alarm — are
         stressful when you do not know where to start, and bad advice can cause real harm. This
@@ -37,8 +39,13 @@ export default function AboutPage() {
         steps in order, and the exact point where you should stop and call a licensed
         professional.
       </p>
+      <p>
+        The handbook currently holds {guides.length} guides across plumbing, walls and drywall,
+        doors and hardware, and safety-first electrical basics. New guides are added only when
+        they can be sourced and safety-checked to the same standard.
+      </p>
 
-      <H2>How content is checked</H2>
+      <h2>How content is checked</h2>
       <ul>
         <li>Every guide is written from scratch in plain American English. We do not copy other sites.</li>
         <li>Every guide carries a last-reviewed date and at least two official or manufacturer sources.</li>
@@ -47,18 +54,17 @@ export default function AboutPage() {
         <li>Guides are reviewed and updated at least every 12 months.</li>
       </ul>
       <p>
-        Read the full <Link href="/editorial-policy/" className="font-medium text-brand-dark underline">Editorial Policy</Link>{' '}
-        for how guides are written, sourced, and reviewed. Before launch, the owner should also
-        have the guides reviewed by a qualified person in the relevant trade.
+        Read the full <Link href="/editorial-policy/">Editorial Policy</Link> for how guides are
+        written, sourced, and reviewed. If you spot an error, please{' '}
+        <Link href="/contact/">tell us</Link> — safety-related corrections are fixed first.
       </p>
 
-      <H2>What this site does not do</H2>
+      <h2>What this site does not do</h2>
       <p>
         We do not teach wiring work, gas line work, or structural changes, and we never tell
         readers to work on live circuits, gas lines, or load-bearing walls. Those jobs belong to
         licensed professionals. Our guides are general information, not professional advice for
-        your specific home — see the{' '}
-        <Link href="/disclaimer/" className="font-medium text-brand-dark underline">Disclaimer</Link>.
+        your specific home — see the <Link href="/disclaimer/">Disclaimer</Link>.
       </p>
     </StaticPage>
   );

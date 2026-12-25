@@ -16,8 +16,7 @@ export const siteConfig = {
   // canonical tags, sitemap.xml, robots.txt and Open Graph URLs.
   siteUrl: 'https://homerepairhow.web.app',
 
-  // TODO(owner): replace with a real, monitored contact email address.
-  contactEmail: '[contact-email]',
+  contactEmail: 'malikahsandevi@gmail.com',
 
   // Author honesty: the site is run by a software developer, not a
   // licensed contractor or tradesperson. Keep this accurate.
@@ -27,11 +26,13 @@ export const siteConfig = {
     note: 'Ahsan Ali is a software developer, not a licensed contractor, plumber, or electrician.',
   },
 
-  // TODO(owner): legal entity name and business address, if required in
-  // your jurisdiction, plus a lawyer's review of Privacy Policy / Terms.
-  legalEntity: '[legal-entity-name]',
-  businessAddress: '[business-address]',
-  jurisdiction: '[jurisdiction]',
+  // Owner-only notes (never rendered on the site): legal entity name,
+  // business address and jurisdiction are still to be confirmed, and the
+  // Privacy Policy / Terms still need a lawyer's review. The rendered
+  // legal pages are written generically until then — see README.
+  legalEntity: '',
+  businessAddress: '',
+  jurisdiction: '',
 
   ads: {
     // AdSense stays OFF until the owner confirms approval. While

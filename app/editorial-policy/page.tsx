@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import StaticPage, { H2 } from '@/components/StaticPage';
+import Link from 'next/link';
+import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -12,10 +13,11 @@ export const metadata: Metadata = {
 export default function EditorialPolicyPage() {
   return (
     <StaticPage
+      eyebrow="How guides are made"
       title="Editorial Policy"
       intro="How our guides are written, sourced, and reviewed — and the lines we do not cross."
     >
-      <H2>Who writes the guides</H2>
+      <h2>Who writes the guides</h2>
       <p>
         Guides are researched and written by {siteConfig.author.name}, a{' '}
         {siteConfig.author.role.toLowerCase()}. {siteConfig.author.note} We state this plainly so
@@ -23,7 +25,7 @@ export default function EditorialPolicyPage() {
         the advice of a licensed tradesperson.
       </p>
 
-      <H2>How a guide is made</H2>
+      <h2>How a guide is made</h2>
       <ul>
         <li>We choose low-risk topics that a homeowner or renter can do with basic tools.</li>
         <li>We research manufacturer instructions and official guidance first, then write the guide from scratch in plain American English.</li>
@@ -31,7 +33,7 @@ export default function EditorialPolicyPage() {
         <li>Every guide shows a last-reviewed date and links at least two official or manufacturer sources.</li>
       </ul>
 
-      <H2>Safety rules</H2>
+      <h2>Safety rules</h2>
       <ul>
         <li>Every guide opens with a safety warning, including when to turn off power or water and when to call a licensed professional.</li>
         <li>We never instruct readers to work on live circuits, gas lines, or load-bearing walls.</li>
@@ -39,7 +41,7 @@ export default function EditorialPolicyPage() {
         <li>If a job can cause serious harm when done wrong, we say so and refer readers to a licensed professional.</li>
       </ul>
 
-      <H2>Accuracy rules</H2>
+      <h2>Accuracy rules</h2>
       <ul>
         <li>We never invent statistics, prices, quotes, reviews, testimonials, or credentials.</li>
         <li>If a number matters, it comes from a cited source or it is left out.</li>
@@ -48,18 +50,20 @@ export default function EditorialPolicyPage() {
         <li>Product names in guides are generic unless a manufacturer source is being cited.</li>
       </ul>
 
-      <H2>Review and updates</H2>
+      <h2>Review and updates</h2>
       <p>
         Guides are reviewed at least every 12 months, and sooner if manufacturer or official
         guidance changes. The last-reviewed date on each guide shows when it was last checked.
-        Before this site launches, the owner should have the guides reviewed by a qualified person
-        in the relevant trade, because wrong home-repair advice can cause real harm.
+        Because wrong home-repair advice can cause real harm, safety wording is re-checked against
+        the cited sources at every review.
       </p>
 
-      <H2>Corrections</H2>
+      <h2>Corrections</h2>
       <p>
-        If you spot an error, please tell us through the contact page. Safety-related corrections
-        are treated as urgent and fixed first.
+        If you spot an error, please tell us through the <Link href="/contact/">contact page</Link>{' '}
+        or by email at{' '}
+        <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.
+        Safety-related corrections are treated as urgent and fixed first.
       </p>
     </StaticPage>
   );

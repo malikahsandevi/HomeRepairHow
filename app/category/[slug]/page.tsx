@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ChevronRight } from 'lucide-react';
-import GuideCard from '@/components/GuideCard';
+import { ArrowRight, ChevronRight } from 'lucide-react';
+import GuideRow from '@/components/GuideRow';
 import JsonLd from '@/components/JsonLd';
+import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, getCategory, guidesInCategory } from '@/lib/guides';
+import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
 
 // Only categories with at least 2 guides get a page (per brief).
@@ -32,9 +34,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const category = getCategory(slug);
   if (!category || guidesInCategory(category.slug).length < 2) notFound();
   const list = guidesInCategory(category.slug);
+  const chapters = activeCategories();
+  const chapterNo = chapters.findIndex((c) => c.slug === category.slug) + 1;
+  const Icon = categoryIcons[category.slug];
+  const others = chapters.filter((c) => c.slug !== category.slug);
 
   return (
-    <div className="wrap py-10">
+    <div className="wrap py-8 sm:py-10">
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -50,22 +56,73 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           ],
         }}
       />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-muted">
-        <Link href="/" className="no-underline hover:text-brand-dark hover:underline">Home</Link>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted">
+        <Link href="/" className="font-medium no-underline hover:text-accentdark hover:underline hover:underline-offset-4">
+          Guide index
+        </Link>
         <ChevronRight size={14} aria-hidden />
-        <span aria-current="page" className="font-medium text-ink">{category.name}</span>
+        <span aria-current="page" className="font-semibold text-ink">
+          {category.name}
+        </span>
       </nav>
 
-      <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
-        {category.name} Repair Guides
-      </h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-muted">{category.description}</p>
+      <div className="dotgrid mt-6 rounded-[6px] border-[1.5px] border-ink bg-card p-6 sm:p-8" style={{ boxShadow: 'var(--hard-shadow)' }}>
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div className="min-w-0 max-w-2xl">
+            <p className="spec text-accentdark">
+              Chapter {String(chapterNo).padStart(2, '0')} · {list.length} guides
+            </p>
+            <h1 className="mt-2 font-display text-4xl leading-tight font-semibold tracking-tight text-ink sm:text-5xl">
+              {category.name} Repair Guides
+            </h1>
+            <p className="mt-3 text-lg leading-relaxed text-ink2">{category.description}</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              These are guides to follow yourself, in order — safety warning first, tools
+              checklist, numbered steps, and clear stop conditions on every page.
+            </p>
+          </div>
+          <span className="flex h-20 w-20 flex-none items-center justify-center rounded-[6px] border-[1.5px] border-ink bg-greensoft text-green" style={{ boxShadow: 'var(--hard-shadow-sm)' }}>
+            <Icon size={38} aria-hidden />
+          </span>
+        </div>
+      </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="panel mt-8 divide-y divide-dashed divide-line overflow-hidden">
+        <p className="spec border-b-[1.5px] border-ink bg-paper2 px-5 py-3.5 text-muted">
+          In this chapter
+        </p>
         {list.map((g) => (
-          <GuideCard key={g.slug} guide={g} />
+          <GuideRow key={g.slug} item={toIndexItem(g.slug)} />
         ))}
       </div>
+
+      <section className="mt-12" aria-label="Other chapters">
+        <p className="spec text-accentdark">Other chapters</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Keep browsing the manual</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {others.map((c) => {
+            const OtherIcon = categoryIcons[c.slug];
+            return (
+              <Link
+                key={c.slug}
+                href={`/category/${c.slug}/`}
+                className="panel-soft group p-5 no-underline transition-colors hover:bg-accentsoft"
+              >
+                <span className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-linestrong bg-greensoft text-green">
+                    <OtherIcon size={18} aria-hidden />
+                  </span>
+                  <span className="spec text-muted">{guidesInCategory(c.slug).length} guides</span>
+                </span>
+                <span className="mt-3 flex items-center justify-between gap-3 font-display text-xl font-semibold text-ink group-hover:text-accentdark">
+                  {c.name}
+                  <ArrowRight size={17} className="row-arrow flex-none text-muted" aria-hidden />
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

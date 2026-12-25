@@ -1,51 +1,78 @@
 import Link from 'next/link';
-import { Hammer, ShieldAlert } from 'lucide-react';
-import { activeCategories } from '@/lib/guides';
+import { Hammer, Mail, ShieldAlert } from 'lucide-react';
+import { categoryIcons } from '@/components/category-icons';
+import { activeCategories, guides } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
 
 export default function Footer() {
   const year = 2026;
+  const linkCls =
+    'text-[0.9375rem] no-underline transition-colors hover:text-white hover:underline hover:underline-offset-4';
   return (
-    <footer className="mt-16 border-t border-line bg-ink text-white">
-      <div className="wrap grid gap-10 py-12 md:grid-cols-3">
+    <footer
+      className="site-footer mt-20 border-t-[1.5px] border-ink"
+      style={{ background: 'var(--green-panel)', color: 'var(--on-green)' }}
+    >
+      <div className="wrap grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="flex items-center gap-2.5 font-bold">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-white">
-              <Hammer size={19} strokeWidth={2.2} aria-hidden />
+          <p className="flex items-center gap-2.5">
+            <span
+              className="flex h-10 w-10 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-black/50 bg-accent"
+              style={{ color: 'var(--on-accent)' }}
+            >
+              <Hammer size={20} strokeWidth={2.2} aria-hidden />
             </span>
-            <span className="text-lg">
-              HomeRepair<span className="text-amber-400">How</span>
+            <span className="font-display text-2xl font-bold tracking-tight">
+              HomeRepair<span style={{ color: '#ffa26b' }}>How</span>
             </span>
           </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300">
-            {siteConfig.tagline}. Every guide is researched from manufacturer and official
-            sources, with safety warnings first.
+          <p className="spec mt-3 opacity-70">The DIY repair handbook · {guides.length} guides</p>
+          <p className="mt-4 max-w-md text-sm leading-relaxed opacity-90">
+            Step-by-step guides for small home repairs, researched from manufacturer and official
+            sources. Every guide starts with safety and tells you plainly when to call a licensed
+            professional instead.
           </p>
-          <p className="mt-3 flex items-start gap-2 text-sm text-slate-300">
-            <ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-400" aria-hidden />
+          <p className="mt-4 flex max-w-md items-start gap-2 text-sm leading-relaxed opacity-90">
+            <ShieldAlert size={16} className="mt-0.5 flex-none" style={{ color: '#ffa26b' }} aria-hidden />
             <span>
-              {siteConfig.author.note} For electrical, gas, or structural work, always hire a
-              licensed professional.
+              {siteConfig.author.note} For electrical panel, gas, or structural work, always hire
+              a licensed professional.
             </span>
           </p>
+          <a
+            href={`mailto:${siteConfig.contactEmail}`}
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold break-all no-underline hover:underline hover:underline-offset-4"
+          >
+            <Mail size={16} className="flex-none" aria-hidden /> {siteConfig.contactEmail}
+          </a>
         </div>
 
-        <nav aria-label="Categories">
-          <p className="text-sm font-semibold tracking-wide text-slate-400 uppercase">Categories</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {activeCategories().map((c) => (
-              <li key={c.slug}>
-                <Link href={`/category/${c.slug}/`} className="text-slate-200 no-underline hover:text-white hover:underline">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
+        <nav aria-label="Guide chapters">
+          <p className="spec opacity-70">Guide chapters</p>
+          <ul className="mt-4 space-y-2.5">
+            {activeCategories().map((c) => {
+              const Icon = categoryIcons[c.slug];
+              return (
+                <li key={c.slug}>
+                  <Link href={`/category/${c.slug}/`} className={`${linkCls} inline-flex items-center gap-2.5`}>
+                    <Icon size={16} className="flex-none opacity-80" aria-hidden />
+                    {c.name} guides
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <Link href="/#guide-index" className={`${linkCls} inline-flex items-center gap-2.5 font-semibold`}>
+                <Hammer size={16} className="flex-none opacity-80" aria-hidden />
+                All {guides.length} guides
+              </Link>
+            </li>
           </ul>
         </nav>
 
         <nav aria-label="Site">
-          <p className="text-sm font-semibold tracking-wide text-slate-400 uppercase">Site</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="spec opacity-70">The fine print</p>
+          <ul className="mt-4 space-y-2.5">
             {[
               ['/about/', 'About'],
               ['/editorial-policy/', 'Editorial Policy'],
@@ -56,7 +83,7 @@ export default function Footer() {
               ['/affiliate-disclosure/', 'Affiliate Disclosure'],
             ].map(([href, label]) => (
               <li key={href}>
-                <Link href={href} className="text-slate-200 no-underline hover:text-white hover:underline">
+                <Link href={href} className={linkCls}>
                   {label}
                 </Link>
               </li>
@@ -64,10 +91,12 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-white/10">
-        <div className="wrap py-4 text-xs text-slate-400">
-          © {year} {siteConfig.name}. Guides are general information, not professional advice.
-          Always follow the instructions for your specific product and local codes.
+      <div className="border-t border-dashed border-white/25">
+        <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-xs opacity-80">
+          <p>
+            © {year} {siteConfig.name}. Guides are general information, not professional advice.
+          </p>
+          <p className="spec">Safety first · Tools list · Numbered steps · Know when to call a pro</p>
         </div>
       </div>
     </footer>

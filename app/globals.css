@@ -1,62 +1,407 @@
 @import "tailwindcss";
 
-/* HomeRepairHow design tokens.
-   Warm workshop palette: deep slate ink, amber accent, warm paper.
-   One container width everywhere (max-w-6xl via .wrap) so every page
-   lines up edge to edge. */
-@theme {
-  --color-ink: #1c2430;
-  --color-ink-2: #2a3444;
-  --color-paper: #faf7f2;
-  --color-card: #ffffff;
-  --color-line: #e7dfd2;
-  --color-brand: #b45309;
-  --color-brand-dark: #92400e;
-  --color-brand-soft: #fdf0dd;
-  --color-muted: #5b6472;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* ============================================================
+   HomeRepairHow — "workshop manual / repair handbook" system.
+   Warm cream paper, ink-green text, safety-orange accent,
+   deep-green secondary. Light = handbook page, dark = bench.
+   One container (.wrap) everywhere so every block on every
+   page lines up on the same left/right edges.
+   ============================================================ */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper2: var(--paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-linestrong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accentdark: var(--accent-dark);
+  --color-accentsoft: var(--accent-soft);
+  --color-green: var(--green);
+  --color-greensoft: var(--green-soft);
+  --color-greenpanel: var(--green-panel);
+  --color-danger: var(--danger);
+  --color-dangersoft: var(--danger-soft);
+  --color-safetybg: var(--safety-bg);
+  --color-safetyink: var(--safety-ink);
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-plexmono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-:root {
-  --ink: #1c2430;
-  --paper: #faf7f2;
-  --line: #e7dfd2;
+:root,
+html[data-theme="light"] {
+  --paper: #f6efe1;
+  --paper-2: #eee2cb;
+  --card: #fffaf0;
+  --ink: #1d2b23;
+  --ink-2: #3c4a40;
+  --muted: #5d685e;
+  --line: #d9c9a8;
+  --line-strong: #b39d72;
+  --accent: #e4571d;
+  --accent-dark: #b23c0c;
+  --accent-soft: #fbe3d2;
+  --green: #1f5c3d;
+  --green-soft: #e0ebda;
+  --green-panel: #173d2a;
+  --danger: #b3261e;
+  --danger-soft: #f9e4dd;
+  --safety-bg: #ffe7cf;
+  --safety-ink: #59240a;
+  --header-bg: rgba(246, 239, 225, 0.94);
+  --dot: rgba(29, 43, 35, 0.16);
+  --hard-shadow: 4px 4px 0 rgba(29, 43, 35, 0.9);
+  --hard-shadow-sm: 3px 3px 0 rgba(29, 43, 35, 0.9);
+  --on-accent: #fff7ec;
+  --on-green: #eef5e6;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --paper: #181b16;
+  --paper-2: #1f231d;
+  --card: #242922;
+  --ink: #f0e9d6;
+  --ink-2: #d9d3bf;
+  --muted: #aab29c;
+  --line: #3e4638;
+  --line-strong: #5d6852;
+  --accent: #ff7a33;
+  --accent-dark: #ffa26b;
+  --accent-soft: #40291a;
+  --green: #8fd0a9;
+  --green-soft: #243a2b;
+  --green-panel: #10251a;
+  --danger: #ffa08f;
+  --danger-soft: #40231e;
+  --safety-bg: #3d2a12;
+  --safety-ink: #ffe4c4;
+  --header-bg: rgba(24, 27, 22, 0.94);
+  --dot: rgba(240, 233, 214, 0.13);
+  --hard-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+  --hard-shadow-sm: 3px 3px 0 rgba(0, 0, 0, 0.6);
+  --on-accent: #2a1404;
+  --on-green: #eef5e6;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
 
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-}
-
-.wrap {
-  width: 100%;
-  max-width: 72rem; /* 1152px — same on every page */
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
-@media (min-width: 768px) {
-  .wrap { padding-inline: 1.5rem; }
+  overflow-x: clip;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 a { color: inherit; }
+button { font: inherit; cursor: pointer; }
+input { font: inherit; }
 
-::selection { background: #fde68a; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 :focus-visible {
-  outline: 3px solid #b45309;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
+/* Custom scrollbars — no browser-default chrome */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 8px; }
+*::-webkit-scrollbar-track { background: var(--paper-2); }
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 2px solid var(--paper-2);
+  border-radius: 6px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+@layer components {
+/* ---------- layout ---------- */
+.wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) { .wrap { padding-inline: 1.5rem; } }
+@media (min-width: 1280px) { .wrap { padding-inline: 2rem; } }
+
+/* ---------- handbook pieces ---------- */
+.spec {
+  font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.65rem;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  transform: rotate(-1.5deg);
+  white-space: nowrap;
+}
+
+.panel {
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--hard-shadow);
+}
+
+.panel-soft {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.dotgrid {
+  background-image: radial-gradient(var(--dot) 1.3px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+.cutline {
+  border: 0;
+  border-top: 2px dashed var(--line-strong);
+  margin: 0;
+}
+
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+}
+.btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(0,0,0,0.45); }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0,0,0,0.45); }
+.btn-ghost {
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+}
+.btn-ghost:hover { background: var(--accent-soft); transform: translate(-1px, -1px); }
+.btn-ghost:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0,0,0,0.45); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.icon-btn:hover { background: var(--accent-soft); transform: translate(-1px, -1px); }
+.icon-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+
+/* Theme toggle: single button, diagonal sun/moon swap, CSS-driven
+   off html[data-theme] so there is no hydration mismatch. */
+.theme-btn { position: relative; overflow: hidden; }
+.theme-btn .icon-sun,
+.theme-btn .icon-moon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s cubic-bezier(0.6, -0.2, 0.3, 1.4), opacity 0.3s ease;
+}
+html[data-theme="light"] .theme-btn .icon-sun { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+html[data-theme="light"] .theme-btn .icon-moon { transform: translate(130%, -130%) rotate(90deg); opacity: 0; }
+html[data-theme="dark"] .theme-btn .icon-sun { transform: translate(-130%, 130%) rotate(-90deg); opacity: 0; }
+html[data-theme="dark"] .theme-btn .icon-moon { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+
+/* Difficulty meter segments */
+.meter { display: inline-flex; gap: 3px; align-items: center; }
+.meter i {
+  display: block;
+  width: 14px;
+  height: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+}
+.meter i.on { background: var(--accent); border-color: var(--accent-dark); }
+
+/* Guide index rows */
+.guide-row { transition: background-color 0.15s ease; }
+.guide-row:hover { background: var(--accent-soft); }
+.guide-row:hover .row-arrow { transform: translateX(4px); color: var(--accent-dark); }
+.row-arrow { transition: transform 0.15s ease, color 0.15s ease; }
+
+/* FAQ accordion smooth height */
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s ease;
+}
+.acc-panel.open { grid-template-rows: 1fr; }
+.acc-inner { overflow: hidden; min-height: 0; }
+.acc-chevron { transition: transform 0.3s ease; }
+.acc-chevron.open { transform: rotate(180deg); }
+
+/* Mobile menu + chip row */
+.menu-panel { animation: menu-in 0.22s ease both; }
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chip-scroll { scrollbar-width: none; }
+.chip-scroll::-webkit-scrollbar { display: none; }
+
+/* Static-page prose inside the full-width panel */
+.prose-body { color: var(--ink-2); }
+.prose-body > *:first-child { margin-top: 0; }
 .prose-body p { margin: 0 0 1rem; }
-.prose-body h2 { margin: 2rem 0 0.75rem; }
+.prose-body h2 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 650;
+  color: var(--ink);
+  margin: 2rem 0 0.625rem;
+  line-height: 1.25;
+}
 .prose-body ul { margin: 0 0 1rem; padding-left: 1.25rem; }
-.prose-body li { margin-bottom: 0.4rem; }
+.prose-body li { margin-bottom: 0.45rem; }
+.prose-body li::marker { color: var(--accent); }
+.prose-body a { color: var(--accent-dark); font-weight: 600; text-underline-offset: 2px; }
+.prose-body a:hover { color: var(--accent); }
+.prose-body strong { color: var(--ink); }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- print: guide as a clean checklist sheet ---------- */
+.print-only { display: none; }
+
+@media print {
+  /* Repeating header/footer live in the @page margin boxes;
+     zero side margins + .wrap padding keep the browser's own
+     date/URL header out of the sheet. */
+  @page {
+    margin: 17mm 0 15mm;
+    @top-left {
+      content: "HomeRepairHow · Repair checklist";
+      font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+      font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #4c584e;
+      vertical-align: bottom; padding: 0 0 3mm 14mm;
+    }
+    @top-right {
+      content: "Safety first";
+      font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+      font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #4c584e;
+      vertical-align: bottom; padding: 0 14mm 3mm 0;
+    }
+    @bottom-left {
+      content: "homerepairhow.web.app";
+      font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+      font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #4c584e;
+      vertical-align: top; padding: 3mm 0 0 14mm;
+    }
+    @bottom-right {
+      content: "When in doubt, call a licensed professional";
+      font-family: var(--font-plexmono), ui-monospace, Menlo, Consolas, monospace;
+      font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: #4c584e;
+      vertical-align: top; padding: 3mm 14mm 0 0;
+    }
+  }
+
+  :root, html[data-theme="dark"], html[data-theme="light"] {
+    --paper: #ffffff;
+    --paper-2: #ffffff;
+    --card: #ffffff;
+    --ink: #1d2b23;
+    --ink-2: #2c3830;
+    --muted: #4c584e;
+    --line: #c9b995;
+    --line-strong: #a68f63;
+    --accent: #c74a12;
+    --accent-dark: #a53c0c;
+    --accent-soft: #fdeee2;
+    --green: #1f5c3d;
+    --green-soft: #e8f0e2;
+    --danger: #a01f18;
+    --danger-soft: #fbeae6;
+    --safety-bg: #ffe7cf;
+    --safety-ink: #59240a;
+    --hard-shadow: none;
+    --hard-shadow-sm: none;
+    color-scheme: light;
+  }
+
+  body { background: #fff; color: #1d2b23; font-size: 11pt; }
+  .no-print, header.site-header, footer.site-footer { display: none !important; }
+
+
+  .wrap { max-width: none; padding-inline: 14mm; }
+  main { padding: 0; }
+  article.wrap { padding-top: 0; padding-bottom: 0; }
+  .guide-main section { margin-top: 7mm; }
+  .guide-main section:first-child { margin-top: 6mm; }
+
+  .panel, .panel-soft { box-shadow: none !important; }
+  .guide-layout { display: block !important; }
+  .guide-main { max-width: none !important; }
+  li, .avoid-break { break-inside: avoid; }
+  .tools-grid { display: block !important; }
+  .tools-grid li { margin-bottom: 2.5mm; }
+  h1, h2, h3 { break-after: avoid; }
+  a { text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

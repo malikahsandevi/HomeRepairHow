@@ -112,6 +112,15 @@ for (const [route, file] of routes) {
     fail(`${route}: ad/analytics script present while disabled`);
   }
 
+  // no visible placeholders / owner notes / native details UI
+  for (const banned of [
+    '[contact', '[legal', '[business', '[jurisdiction', '[placeholder',
+    'Owner note', 'Not connected yet', 'not connected yet', '<details',
+    'example.com',
+  ]) {
+    if (html.includes(banned)) fail(`${route}: banned rendered text "${banned}"`);
+  }
+
   // guide template checks
   if (route.startsWith('/guides/')) {
     const sections = [...html.matchAll(/data-section="([^"]+)"/g)].map((m) => m[1]);

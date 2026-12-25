@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import StaticPage, { H2, Placeholder } from '@/components/StaticPage';
+import StaticPage from '@/components/StaticPage';
 
 export const metadata: Metadata = {
   title: 'Affiliate Disclosure',
@@ -11,26 +11,28 @@ export const metadata: Metadata = {
 export default function AffiliateDisclosurePage() {
   return (
     <StaticPage
+      eyebrow="The fine print"
       title="Affiliate Disclosure"
-      intro="How this site may earn money from product links — stated plainly. Last updated December 25, 2026."
+      intro="How this site may earn money from product links — stated plainly."
+      updated="December 25, 2026"
     >
-      <H2>Current status: no live affiliate links</H2>
+      <h2>Current status: no live affiliate links</h2>
       <p>
         As of this version of the site, <strong>no affiliate links are live</strong>. Tools and
         materials in guides are named generically, and nothing on this site earns a commission
         today.
       </p>
 
-      <H2>What may change later</H2>
+      <h2>What may change later</h2>
       <p>
-        After the owner is approved by affiliate programs{' '}
-        <Placeholder>[owner: list programs here, e.g. Amazon Associates, Home Depot, Lowe&apos;s]</Placeholder>,
-        some product links may become affiliate links. If you click one and buy something, the
-        retailer may pay this site a commission at no extra cost to you. Any such link will be
-        disclosed on the page, near the link, as well as here.
+        In the future, some product links may become affiliate links through retailer programs
+        such as Amazon Associates, Home Depot, or Lowe&rsquo;s. If you click one and buy
+        something, the retailer may pay this site a commission at no extra cost to you. Any such
+        link will be disclosed on the page, near the link, as well as here, and this page will
+        name the programs in use.
       </p>
 
-      <H2>Our rules</H2>
+      <h2>Our rules</h2>
       <ul>
         <li>We only link products that are genuinely useful for the specific step.</li>
         <li>We never write fake reviews and never claim to have tested a product we have not tested.</li>
@@ -38,7 +40,7 @@ export default function AffiliateDisclosurePage() {
         <li>Guides stay useful with generic, store-brand, or already-owned tools. You never need a specific brand to follow them.</li>
       </ul>
 
-      <H2>Advertising</H2>
+      <h2>Advertising</h2>
       <p>
         Display advertising (such as Google AdSense) is also off in the current build. If ads are
         enabled later, this page and the Privacy Policy will be updated first.

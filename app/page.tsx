@@ -1,9 +1,20 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, BookOpenCheck, ShieldAlert, Wrench } from 'lucide-react';
-import GuideCard from '@/components/GuideCard';
+import {
+  ArrowRight,
+  BookOpenCheck,
+  CalendarCheck,
+  ClipboardList,
+  ListChecks,
+  PhoneCall,
+  ShieldAlert,
+} from 'lucide-react';
+import GuideFinder from '@/components/GuideFinder';
 import JsonLd from '@/components/JsonLd';
-import { activeCategories, guides, guidesInCategory } from '@/lib/guides';
+import { categoryIcons } from '@/components/category-icons';
+import { DifficultyMeter, formatDate, formatDateShort } from '@/components/GuideRow';
+import { toIndexItem } from '@/lib/index-items';
+import { activeCategories, getCategory, getGuide, guides, guidesInCategory } from '@/lib/guides';
 import { siteConfig } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -14,6 +25,12 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const items = guides.map((g) => toIndexItem(g.slug));
+  const categories = activeCategories();
+  const featured = getGuide('fix-a-running-toilet')!;
+  const featuredItem = toIndexItem(featured.slug);
+  const latestReview = guides.map((g) => g.updated).sort().at(-1)!;
+
   return (
     <>
       <JsonLd
@@ -27,76 +44,275 @@ export default function HomePage() {
         }}
       />
 
-      <section className="border-b border-line bg-ink text-white">
-        <div className="wrap py-14 md:py-20">
-          <p className="text-sm font-semibold tracking-wide text-amber-400 uppercase">
-            Home repair, explained step by step
-          </p>
-          <h1 className="mt-3 max-w-3xl text-4xl leading-tight font-extrabold tracking-tight md:text-5xl">
-            Fix the small stuff at home — safely, and in the right order.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
-            Clear guides for US homeowners and renters, researched from manufacturer and official
-            sources. Every guide starts with safety, lists the tools you need, and tells you
-            plainly when to call a licensed professional instead.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[
-              {
-                icon: ShieldAlert,
-                title: 'Safety first',
-                text: 'Shutoffs, warnings, and professional-referral lines at the top of every guide.',
-              },
-              {
-                icon: Wrench,
-                title: 'Basic tools only',
-                text: 'Jobs chosen for a normal toolbox — no wiring, gas, or structural work.',
-              },
-              {
-                icon: BookOpenCheck,
-                title: 'Sourced, not guessed',
-                text: 'Steps checked against manufacturer instructions and official guidance.',
-              },
-            ].map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-                <Icon size={22} className="text-amber-400" aria-hidden />
-                <h2 className="mt-3 text-base font-bold">{title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-300">{text}</p>
-              </div>
-            ))}
+      {/* Handbook cover */}
+      <section className="dotgrid border-b border-dashed border-linestrong">
+        <div className="wrap grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.12fr_0.88fr]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="stamp text-accentdark">
+                <ShieldAlert size={13} aria-hidden /> Safety first
+              </span>
+              <span className="spec text-muted">A handbook, not a service</span>
+            </div>
+            <h1 className="mt-5 font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-ink sm:text-6xl">
+              Fix it yourself,
+              <br />
+              <span className="text-accentdark italic">step by step.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink2">
+              Plain-English repair guides for US homeowners and renters — what is likely wrong,
+              the tools to gather, the steps in order, and the exact point where you should stop
+              and call a licensed professional. No booking, no sales pitch: just the guide.
+            </p>
+            <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-dashed divide-linestrong border-y border-dashed border-linestrong">
+              {[
+                [`${guides.length}`, 'Guides'],
+                [`${categories.length}`, 'Chapters'],
+                [formatDateShort(latestReview).replace(', 2026', ''), 'Last reviewed'],
+              ].map(([value, label]) => (
+                <div key={label} className="px-4 py-3 first:pl-0">
+                  <dt className="spec order-2 text-muted">{label}</dt>
+                  <dd className="m-0 font-display text-xl font-semibold whitespace-nowrap text-ink sm:text-2xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="panel relative min-w-0 p-6 sm:p-7">
+            <span className="stamp absolute -top-3.5 right-5 bg-card text-green">
+              Inside this manual
+            </span>
+            <p className="spec text-muted">Contents by chapter</p>
+            <ul className="mt-4 divide-y divide-dashed divide-line">
+              {categories.map((c, i) => {
+                const Icon = categoryIcons[c.slug];
+                return (
+                  <li key={c.slug}>
+                    <Link
+                      href={`/category/${c.slug}/`}
+                      className="group flex items-center gap-3.5 py-3.5 no-underline"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-[4px] border border-linestrong bg-greensoft text-green">
+                        <Icon size={18} aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="spec block text-muted">
+                          Chapter {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span className="block font-display text-lg leading-snug font-semibold text-ink group-hover:text-accentdark">
+                          {c.name} guides
+                        </span>
+                      </span>
+                      <span className="spec hidden flex-none text-muted min-[420px]:block">
+                        {guidesInCategory(c.slug).length} guides
+                      </span>
+                      <ArrowRight size={17} className="row-arrow flex-none text-muted" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <hr className="cutline my-4" />
+            <p className="flex items-start gap-2 text-sm leading-relaxed text-ink2">
+              <BookOpenCheck size={17} className="mt-0.5 flex-none text-green" aria-hidden />
+              <span>
+                Every guide is researched from manufacturer instructions and official guidance,
+                with its sources listed on the page.
+              </span>
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="wrap py-12">
-        <h2 className="text-2xl font-extrabold tracking-tight text-ink">Browse by category</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {activeCategories().map((c) => (
-            <Link
-              key={c.slug}
-              href={`/category/${c.slug}/`}
-              className="group rounded-2xl border border-line bg-card p-5 no-underline shadow-[0_1px_2px_rgba(28,36,48,0.05)] transition-shadow hover:shadow-[0_12px_32px_-16px_rgba(28,36,48,0.25)]"
-            >
-              <h3 className="text-lg font-bold text-ink group-hover:text-brand-dark">{c.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
-              <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark">
-                {guidesInCategory(c.slug).length} guides <ArrowRight size={15} aria-hidden />
-              </p>
+      <div className="pt-10">
+        <GuideFinder
+          items={items}
+          categories={categories.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            count: guidesInCategory(c.slug).length,
+          }))}
+        />
+      </div>
+
+      {/* Featured guide spread */}
+      <section className="wrap mt-14" aria-label="Featured guide">
+        <div className="panel grid overflow-hidden lg:grid-cols-2">
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="stamp text-accentdark">Featured guide</span>
+              <span className="spec text-muted">
+                No. {String(featuredItem.index + 1).padStart(2, '0')} · {featuredItem.categoryName}
+              </span>
+            </div>
+            <h2 className="mt-4 font-display text-3xl leading-tight font-semibold text-ink sm:text-4xl">
+              {featured.title}
+            </h2>
+            <p className="mt-3 leading-relaxed text-ink2">{featured.shortAnswer}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
+              <span>{featured.time}</span>
+              <DifficultyMeter difficulty={featured.difficulty} />
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarCheck size={15} aria-hidden /> Reviewed {formatDate(featured.updated)}
+              </span>
+            </div>
+            <Link href={`/guides/${featured.slug}/`} className="btn-primary mt-6">
+              Read the full guide <ArrowRight size={17} aria-hidden />
             </Link>
+          </div>
+          <div className="border-t border-dashed border-linestrong bg-paper2 p-6 sm:p-8 lg:border-t-0 lg:border-l">
+            <p className="spec text-muted">First steps in the guide</p>
+            <ol className="mt-4 space-y-4">
+              {featured.steps.slice(0, 3).map((step, i) => (
+                <li key={step.heading} className="flex gap-4">
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-card font-mono text-sm font-bold text-ink tabular-nums">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-lg font-semibold text-ink">
+                      {step.heading}
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 block text-sm leading-relaxed text-muted">
+                      {step.text}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="spec mt-5 text-muted">
+              + {featured.steps.length - 3} more steps · tools checklist · safety box
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* How every guide works */}
+      <section className="wrap mt-14" aria-label="How every guide works">
+        <p className="spec text-accentdark">The same order, every time</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">How every guide works</h2>
+        <div className="panel mt-6 grid divide-y divide-dashed divide-linestrong sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+          {[
+            {
+              icon: ShieldAlert,
+              title: 'Safety first',
+              text: 'Shutoffs and warnings at the top, before any tool comes out.',
+            },
+            {
+              icon: ClipboardList,
+              title: 'Tools list',
+              text: 'Everything to gather first, as a checklist you can tick off.',
+            },
+            {
+              icon: ListChecks,
+              title: 'Numbered steps',
+              text: 'Short, specific steps in the order you actually do them.',
+            },
+            {
+              icon: PhoneCall,
+              title: 'When to call a pro',
+              text: 'Clear stop conditions — panel work, gas, and structure are never DIY here.',
+            },
+          ].map(({ icon: Icon, title, text }, i) => (
+            <div
+              key={title}
+              className="p-6 sm:border-dashed sm:border-linestrong sm:odd:border-r lg:border-r lg:last:border-r-0"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark">
+                  <Icon size={20} aria-hidden />
+                </span>
+                <span className="font-mono text-sm font-bold text-muted tabular-nums">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
+              <h3 className="mt-4 font-display text-xl font-semibold text-ink">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="wrap pb-4">
-        <h2 className="text-2xl font-extrabold tracking-tight text-ink">All repair guides</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Ten guides to start: the jobs homeowners and renters ask about most, written in plain
-          English with a last-reviewed date and sources on every page.
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {guides.map((g) => (
-            <GuideCard key={g.slug} guide={g} />
-          ))}
+      {/* Chapters ledger */}
+      <section className="wrap mt-14" aria-label="Guide chapters">
+        <p className="spec text-accentdark">Chapters</p>
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+          Browse guides by chapter
+        </h2>
+        <div className="panel mt-6 divide-y divide-dashed divide-linestrong overflow-hidden">
+          {categories.map((c, i) => {
+            const Icon = categoryIcons[c.slug];
+            const list = guidesInCategory(c.slug);
+            return (
+              <div key={c.slug} className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+                <div>
+                  <p className="spec flex items-center gap-2 text-muted">
+                    <Icon size={15} className="text-green" aria-hidden />
+                    Chapter {String(i + 1).padStart(2, '0')} · {list.length} guides
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold text-ink">
+                    <Link href={`/category/${c.slug}/`} className="no-underline hover:text-accentdark">
+                      {c.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
+                </div>
+                <ul className="divide-y divide-dashed divide-line self-start">
+                  {list.map((g) => (
+                    <li key={g.slug}>
+                      <Link
+                        href={`/guides/${g.slug}/`}
+                        className="group flex items-center justify-between gap-4 py-3 no-underline"
+                      >
+                        <span className="font-medium text-ink group-hover:text-accentdark">
+                          {g.title}
+                        </span>
+                        <span className="flex flex-none items-center gap-3 text-xs font-medium whitespace-nowrap text-muted">
+                          <span className="hidden sm:inline">{g.time}</span>
+                          <ArrowRight size={16} className="row-arrow" aria-hidden />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Trust / editorial strip */}
+      <section className="wrap mt-14" aria-label="How guides are checked">
+        <div
+          className="grid gap-6 rounded-[6px] border-[1.5px] border-ink p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr_auto] lg:items-center"
+          style={{ background: 'var(--green-panel)', color: 'var(--on-green)', boxShadow: 'var(--hard-shadow)' }}
+        >
+          <div>
+            <p className="spec opacity-70">Researched, not guessed</p>
+            <h2 className="mt-1.5 font-display text-2xl font-semibold sm:text-3xl">
+              Sourced guides, honest author
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-90">
+              {siteConfig.author.note} So every guide is limited to low-risk jobs, researched from
+              manufacturer and official sources, dated, and reviewed at least every 12 months.
+            </p>
+          </div>
+          <ul className="space-y-2 text-sm opacity-90">
+            <li className="flex gap-2">
+              <CalendarCheck size={16} className="mt-0.5 flex-none" aria-hidden />
+              Last-reviewed date on every guide
+            </li>
+            <li className="flex gap-2">
+              <BookOpenCheck size={16} className="mt-0.5 flex-none" aria-hidden />
+              At least two official or manufacturer sources per guide
+            </li>
+            <li className="flex gap-2">
+              <ShieldAlert size={16} className="mt-0.5 flex-none" aria-hidden />
+              No wiring, gas, or structural instructions — ever
+            </li>
+          </ul>
+          <Link href="/editorial-policy/" className="btn-primary justify-self-start lg:justify-self-end">
+            Editorial policy <ArrowRight size={16} aria-hidden />
+          </Link>
         </div>
       </section>
     </>

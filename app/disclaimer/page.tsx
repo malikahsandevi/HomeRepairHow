@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import StaticPage, { H2 } from '@/components/StaticPage';
+import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -12,10 +12,12 @@ export const metadata: Metadata = {
 export default function DisclaimerPage() {
   return (
     <StaticPage
+      eyebrow="The fine print"
       title="Disclaimer"
-      intro="Please read this before following any guide. Last updated December 25, 2026."
+      intro="Please read this before following any guide."
+      updated="December 25, 2026"
     >
-      <H2>Not professional advice</H2>
+      <h2>Not professional advice</h2>
       <p>
         HomeRepairHow is run by {siteConfig.author.name}, a {siteConfig.author.role.toLowerCase()}.{' '}
         {siteConfig.author.note} Guides are researched from manufacturer and official sources and
@@ -23,7 +25,7 @@ export default function DisclaimerPage() {
         electrician, contractor, or other qualified professional who can see your home.
       </p>
 
-      <H2>Home repair carries risk</H2>
+      <h2>Home repair carries risk</h2>
       <p>
         Even small repairs can cause injury or property damage if done wrong — water damage from a
         bad seal, shock from electricity, or a fall from a ladder. Every guide starts with a
@@ -37,7 +39,7 @@ export default function DisclaimerPage() {
         <li>Check local codes and permit rules, and get landlord permission if you rent.</li>
       </ul>
 
-      <H2>Accuracy</H2>
+      <h2>Accuracy</h2>
       <p>
         We cite sources and date every guide, but products, codes, and manufacturer guidance
         change. We do not guarantee that a guide is complete or current for your model or your
@@ -45,7 +47,7 @@ export default function DisclaimerPage() {
         manual and the code.
       </p>
 
-      <H2>External links</H2>
+      <h2>External links</h2>
       <p>
         Links to manufacturer and government pages are for reference. We do not control those
         sites and are not responsible for their content.
