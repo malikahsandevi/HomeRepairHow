@@ -11,11 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/about/',
     '/editorial-policy/',
-    '/contact/',
     '/privacy-policy/',
     '/terms/',
     '/disclaimer/',
-    '/affiliate-disclosure/',
   ];
   return [
     ...staticPages.map((path) => ({

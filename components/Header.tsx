@@ -48,7 +48,6 @@ export default function Header() {
     })),
     { href: '/blog/', label: 'Repair Tips', active: pathname.startsWith('/blog') },
     { href: '/about/', label: 'About', active: pathname === '/about/' },
-    { href: '/contact/', label: 'Contact', active: pathname === '/contact/' },
   ];
 
   return (
@@ -149,9 +148,6 @@ export default function Header() {
               </Link>
               <Link href="/about/" onClick={() => setOpen(false)} className="btn-ghost">
                 About
-              </Link>
-              <Link href="/contact/" onClick={() => setOpen(false)} className="btn-ghost">
-                Contact
               </Link>
             </div>
           </div>

@@ -66,7 +66,8 @@ export default function AboutPage() {
       <p>
         Read the full <Link href="/editorial-policy/">Editorial Policy</Link> for how guides are
         written, sourced, and reviewed. This site has no contact inbox and cannot reply to
-        repair questions — see <Link href="/contact/">why</Link>.
+        repair questions — it publishes compiled guides only, with no personal repair advice
+        or support.
       </p>
 
       <h2>What this site does not do</h2>

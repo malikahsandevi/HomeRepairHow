@@ -429,7 +429,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
           </section>
 
-          {/* 4. Tools and materials (+ affiliate disclosure line near tools) */}
+          {/* 4. Tools and materials */}
           <section data-section="tools" id="tools" className="mt-10 scroll-mt-24">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <SectionTitle n="02">Tools and materials</SectionTitle>
@@ -440,14 +440,6 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <div className="mt-4">
               <ToolsChecklist tools={guide.tools} />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-muted">
-              Product names above are generic. This site may earn a commission from affiliate
-              links in the future; no affiliate links are live yet. See our{' '}
-              <Link href="/affiliate-disclosure/" className="font-semibold text-accentdark underline underline-offset-2">
-                Affiliate Disclosure
-              </Link>
-              .
-            </p>
           </section>
 
           <AdSlot unit="leaderboard" />
@@ -594,27 +586,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </ul>
           </section>
 
-          {/* 10. Affiliate disclosure */}
-          <section
-            data-section="affiliate-disclosure"
-            id="affiliate-disclosure"
-            className="no-print panel-soft mt-10 scroll-mt-24 p-5 sm:p-6"
-          >
-            <p className="spec text-muted">Affiliate disclosure</p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              HomeRepairHow may earn a commission if you buy tools or materials through affiliate
-              links on this site, at no extra cost to you. No affiliate links are live yet; they
-              will only be added after affiliate program approval, next to products that are
-              genuinely useful for the step. We never claim to have tested a product we have not
-              tested. Read the full{' '}
-              <Link href="/affiliate-disclosure/" className="font-semibold text-accentdark underline underline-offset-2">
-                Affiliate Disclosure
-              </Link>
-              .
-            </p>
-          </section>
-
-          {/* 11. FAQ */}
+          {/* 10. FAQ */}
           <section data-section="faq" id="faq" className="no-print mt-10 scroll-mt-24">
             <SectionTitle n="07">Frequently asked questions</SectionTitle>
             <div className="mt-4">

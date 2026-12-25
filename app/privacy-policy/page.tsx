@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import StaticPage from '@/components/StaticPage';
 import { siteConfig } from '@/lib/site-config';
 
@@ -75,13 +74,6 @@ export default function PrivacyPolicyPage() {
           Your Online Choices
         </a>{' '}
         (EU). Blocking cookies does not break the guides.
-      </p>
-
-      <h2>Affiliate links</h2>
-      <p>
-        No affiliate links are live yet. If affiliate links are added later, the retailer may set
-        a cookie to credit the referral. See our{' '}
-        <Link href="/affiliate-disclosure/">Affiliate Disclosure</Link>.
       </p>
 
       <h2>External links</h2>

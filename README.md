@@ -7,7 +7,8 @@ server, no database, no accounts, no comments, no login, no newsletter.
 
 > **Status:** live at https://homerepairhow.web.app (Firebase Hosting,
 > project `homerepairhow`; `firebase.json` + `.firebaserc` are in the repo,
-> public dir `out`). **No ads** and **no live affiliate links** yet.
+> public dir `out`). Ads via Adsterra (codes pending listing). Contact
+> and Affiliate Disclosure pages were removed by owner order 2026-12-25.
 > Still open (see Placeholders): Keyword Planner validation of the 10
 > topics (no search volume verified yet), a custom domain to replace the
 > web.app URL, legal review, and a qualified-person content review.
@@ -37,17 +38,16 @@ server, no database, no accounts, no comments, no login, no newsletter.
   `lib/blog-posts-b.ts`; visuals: `components/TipVisual.tsx`
 - **4 category pages** — only categories with at least 2 guides (no Outdoor
   category in v1)
-- **About, Editorial Policy, Contact, Privacy Policy, Terms of Use,
-  Disclaimer, Affiliate Disclosure, 404**
+- **About, Editorial Policy, Privacy Policy, Terms of Use, Disclaimer,
+  404** (Contact and Affiliate Disclosure removed 2026-12-25, owner order)
 - `sitemap.xml`, `robots.txt`, canonical tags, unique meta title/description
   per page, Article + BreadcrumbList + FAQ schema on guides, Organization
   schema on home
 
 Every guide follows the same template, in order: title + last-reviewed
-date → safety warning box → short answer → tools and materials (with
-affiliate disclosure line) → time and difficulty → numbered steps → when
-to call a professional → common mistakes → sources (official/manufacturer
-only) → affiliate disclosure → FAQ.
+date → safety warning box → short answer → tools and materials → time
+and difficulty → numbered steps → when to call a professional → common
+mistakes → sources (official/manufacturer only) → FAQ.
 
 ## Run it locally
 
@@ -181,16 +181,6 @@ Firebase Analytics is intentionally not initialized. Analytics config
 in `lib/site-config.ts` stays off unless the owner orders it (update
 Privacy Policy + consent first).
 
-## Add affiliate links (after program approval only)
-
-No affiliate links are live in v1; product names are generic. After
-approval (Amazon Associates, Home Depot, Lowe's, etc.):
-
-1. Add links only next to products genuinely useful for that step.
-2. Keep the disclosure line next to the links (already in the guide
-   template) and list the programs on the Affiliate Disclosure page.
-3. Never claim to have tested a product you have not tested.
-
 ## Deploy the static output
 
 `npm run build` produces `out/` — plain HTML/CSS/JS. Deploy that folder to
@@ -217,7 +207,7 @@ These are owner decisions/reviews that remain:
 | 3 | Adsterra listing for homerepairhow.web.app + unit codes + enable flag | `lib/site-config.ts` → `ads.adsterra` (see Adsterra section above) |
 | 3b | Firebase console setup: web app config + Auth providers (no Firestore) | `lib/firebase-config.ts` (see Firebase section above) |
 | 4 | Analytics measurement ID + enable flag (optional; update Privacy Policy + consent first) | `lib/site-config.ts` → `analytics` |
-| 5 | Affiliate links + program names (only after program approval) | guide data in `lib/guides.ts`, `app/affiliate-disclosure/page.tsx` |
+| 5 | ~~Affiliate links~~ — dropped by owner 2026-12-25 (Affiliate Disclosure page removed) | — |
 | 6 | **Keyword validation:** check all 10 topics in Google Keyword Planner; only keep topics with reasonable volume/CPC. No volume is verified yet | owner task |
 | 7 | Legal review of Privacy Policy and Terms of Use | owner / lawyer |
 | 8 | Qualified-person content review (licensed tradesperson per category) | owner task — biggest risk on this site is wrong or dangerous advice |
@@ -227,9 +217,8 @@ These are owner decisions/reviews that remain:
 
 ```
 app/                  Routes (home, guides/[slug], category/[slug],
-                      about, editorial-policy, contact, privacy-policy,
-                      terms, disclaimer, affiliate-disclosure, 404,
-                      sitemap.ts, robots.ts)
+                      about, editorial-policy, privacy-policy, terms,
+                      disclaimer, 404, sitemap.ts, robots.ts)
 components/           Header (mobile menu + theme toggle), Footer,
                       GuideFinder (search + index), GuideRow,
                       FaqAccordion, ToolsChecklist, StaticPage, JsonLd

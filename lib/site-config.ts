@@ -68,13 +68,6 @@ export const siteConfig = {
     measurementId: '', // placeholder — empty until configured
   },
 
-  affiliate: {
-    // No live affiliate links in v1. Product names in guides are generic.
-    // TODO(owner): after affiliate program approval (Amazon Associates,
-    // Home Depot, Lowe's, etc.), add links in the guide data and keep the
-    // disclosure line next to them.
-    enabled: false,
-  },
 } as const;
 
 export type SiteConfig = typeof siteConfig;

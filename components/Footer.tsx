@@ -77,11 +77,9 @@ export default function Footer() {
             {[
               ['/about/', 'About'],
               ['/editorial-policy/', 'Editorial Policy'],
-              ['/contact/', 'Contact'],
               ['/privacy-policy/', 'Privacy Policy'],
               ['/terms/', 'Terms of Use'],
               ['/disclaimer/', 'Disclaimer'],
-              ['/affiliate-disclosure/', 'Affiliate Disclosure'],
             ].map(([href, label]) => (
               <li key={href}>
                 <Link href={href} className={linkCls}>

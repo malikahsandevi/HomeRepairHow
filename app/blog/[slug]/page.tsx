@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import {
   ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpenCheck,
   CalendarCheck, Check, ChevronRight, CircleX, Clock, ExternalLink, Eye,
-  Hand, ListChecks, PhoneCall, RotateCcw, Tag, Wrench, type LucideIcon,
+  Hand, PhoneCall, RotateCcw, Tag, Wrench, type LucideIcon,
 } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import { CopyLinkButton } from '@/components/ActionButtons';
@@ -359,14 +359,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 </li>
               ))}
             </ul>
-            <p className="mt-3 flex items-start gap-2 text-sm text-muted">
-              <ListChecks size={16} className="mt-0.5 flex-none text-green" aria-hidden />
-              Affiliate note: no affiliate links are live on this site yet. Read the{' '}
-              <Link href="/affiliate-disclosure/" className="font-semibold text-accentdark underline underline-offset-2">
-                Affiliate Disclosure
-              </Link>
-              .
-            </p>
           </section>
 
           <div className="mt-10 border-t border-dashed border-linestrong pt-6">

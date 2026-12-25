@@ -6,7 +6,7 @@
  *  - unique <title> and meta description per page
  *  - exactly one <h1> per page
  *  - canonical tag on every page, matching the SITE_URL placeholder
- *  - each guide has all 11 template sections in order
+ *  - each guide has all 10 template sections in order
  *  - each guide has >= 2 external source links
  *  - every JSON-LD block parses as valid JSON
  *  - robots.txt + sitemap.xml present and consistent
@@ -21,7 +21,7 @@ const OUT = new URL('../out', import.meta.url).pathname;
 const SITE_URL = 'https://homerepairhow.web.app';
 const SECTION_ORDER = [
   'title', 'safety', 'short-answer', 'tools', 'time-difficulty', 'steps',
-  'call-professional', 'common-mistakes', 'sources', 'affiliate-disclosure', 'faq',
+  'call-professional', 'common-mistakes', 'sources', 'faq',
 ];
 
 function walk(dir) {
@@ -121,6 +121,8 @@ for (const [route, file] of routes) {
     'example.com',
     // owner order: no save/bookmark option anywhere
     'Save guide', 'Saved guides', 'href="/saved/"',
+    // owner order 2026-12-25: Contact + Affiliate Disclosure pages removed
+    'href="/contact/"', 'href="/affiliate-disclosure/"',
   ]) {
     if (html.includes(banned)) fail(`${route}: banned rendered text "${banned}"`);
   }

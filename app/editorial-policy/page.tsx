@@ -42,7 +42,7 @@ export default function EditorialPolicyPage() {
       <ul>
         <li>We choose low-risk topics that a homeowner or renter can do with basic tools.</li>
         <li>We research manufacturer instructions and official guidance first, then write the guide from scratch in plain American English.</li>
-        <li>Every guide follows the same structure: safety warning, short answer, tools and materials, time and difficulty, numbered steps, when to call a professional, common mistakes, sources, affiliate disclosure, and FAQs.</li>
+        <li>Every guide follows the same structure: safety warning, short answer, tools and materials, time and difficulty, numbered steps, when to call a professional, common mistakes, sources, and FAQs.</li>
         <li>Every guide shows a last-reviewed date and links at least two official or manufacturer sources.</li>
       </ul>
 
