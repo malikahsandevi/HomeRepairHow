@@ -7,6 +7,7 @@ import GuideRow from '@/components/GuideRow';
 import { BlogCard } from '@/components/BlogFinder';
 import { blogPosts, type BlogCategory } from '@/lib/blog';
 import GuideVisual from '@/components/GuideVisual';
+import { GuideBadge, TipBadge } from '@/components/ContentBadge';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, getCategory, guidesInCategory } from '@/lib/guides';
@@ -108,16 +109,32 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         </div>
       </div>
 
-      <div className="panel mt-8 divide-y divide-dashed divide-line overflow-hidden">
-        <p className="spec border-b-[1.5px] border-ink bg-paper2 px-5 py-3.5 text-muted">
-          In this chapter
-        </p>
+      <section className="mt-10" aria-label="Step-by-step guides in this chapter">
+        <GuideBadge />
+        <h2 className="mt-2 font-display text-3xl font-semibold text-ink">{category.name} step-by-step guides</h2>
+        <p className="mt-1.5 text-sm text-muted">Deep handbook fixes with safety, tools, diagnosis, and numbered steps.</p>
+      </section>
+      <div className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
         {list.map((g) => (
           <GuideRow key={g.slug} item={toIndexItem(g.slug)} />
         ))}
       </div>
 
       <AdSlot unit="leaderboard" />
+
+      <section className="mt-12" aria-label="Related repair tips">
+        <TipBadge />
+        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+          {category.name} repair tips blog
+        </h2>
+        <p className="mt-1.5 text-sm text-muted">Short blog articles on this topic — separate from the step-by-step guides above. <Link href="/blog/" className="font-semibold text-accentdark underline underline-offset-2">All repair tips</Link></p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {tips.map((post) => (
+            <BlogCard key={post.slug} post={post} index={blogPosts.indexOf(post)} />
+          ))}
+        </div>
+      </section>
+
 
       <section className="mt-12" aria-label="Other chapters">
         <p className="spec text-accentdark">Other chapters</p>
@@ -153,18 +170,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       </section>
 
       <AdSlot unit="box" />
-
-      <section className="mt-12" aria-label="Related repair tips">
-        <p className="spec text-accentdark">Short reads</p>
-        <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
-          {category.name} repair tips
-        </h2>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {tips.map((post) => (
-            <BlogCard key={post.slug} post={post} index={blogPosts.indexOf(post)} />
-          ))}
-        </div>
-      </section>
 
       <AdSlot unit="native" />
 

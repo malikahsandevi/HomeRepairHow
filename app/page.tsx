@@ -15,6 +15,7 @@ import GuideFinder from '@/components/GuideFinder';
 import { BlogCard } from '@/components/BlogFinder';
 import { blogPosts } from '@/lib/blog';
 import GuideVisual from '@/components/GuideVisual';
+import { GuideBadge, TipBadge } from '@/components/ContentBadge';
 import JsonLd from '@/components/JsonLd';
 import { categoryIcons } from '@/components/category-icons';
 import { formatDate, formatDateShort } from '@/components/GuideRow';
@@ -91,8 +92,8 @@ export default function HomePage() {
             </p>
             <dl className="mt-8 grid max-w-xl grid-cols-3 divide-x divide-dashed divide-linestrong border-y border-dashed border-linestrong">
               {[
-                [`${guides.length}`, 'Guides'],
-                [`${categories.length}`, 'Chapters'],
+                [`${guides.length}`, 'Step-by-step guides'],
+                [`${blogPosts.length}`, 'Repair tips (blog)'],
                 [formatDateShort(latestReview).replace(', 2026', ''), 'Last reviewed'],
               ].map(([value, label]) => (
                 <div key={label} className="px-4 py-3 first:pl-0">
@@ -141,6 +142,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Two content types, kept apart */}
+      <section className="wrap pt-10" aria-label="Guides and repair tips explained">
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="panel p-5 sm:p-6" style={{ borderLeft: '6px solid var(--green)' }}>
+            <GuideBadge />
+            <h2 className="mt-3 font-display text-2xl font-semibold text-ink">Guides — the handbook</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              {guides.length} deep, step-by-step fixes: safety warning, diagnosis, tools
+              checklist, numbered steps, and when to call a pro.
+            </p>
+            <Link href="#guide-index" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-green no-underline hover:underline hover:underline-offset-4">
+              Browse all guides <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-accent bg-accentsoft p-5 sm:p-6">
+            <TipBadge />
+            <h2 className="mt-3 font-display text-2xl font-semibold text-ink">Repair Tips — the blog</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink2">
+              {blogPosts.length} short blog articles for small jobs and warning signs —
+              a quick read, not a full step-by-step fix.
+            </p>
+            <Link href="/blog/" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accentdark no-underline hover:underline hover:underline-offset-4">
+              Read the repair tips blog <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <div className="pt-10">
         <GuideFinder
           items={items}
@@ -161,7 +190,7 @@ export default function HomePage() {
         <div className="panel grid overflow-hidden lg:grid-cols-2">
           <div className="flex flex-col p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="stamp text-accentdark">Featured guide</span>
+              <GuideBadge label="Featured guide" />
               <span className="spec text-muted">
                 No. {String(featuredItem.index + 1).padStart(2, '0')} · {featuredItem.categoryName}
               </span>
@@ -340,20 +369,13 @@ export default function HomePage() {
             </p>
           </div>
           <p className="spec rounded-[5px] border-[1.5px] border-ink bg-accentsoft px-3 py-2 text-accentdark">
-            {guides.length} guides · {blogPosts.length} repair tips
+            {guides.length} guides in {categories.length} chapters
           </p>
         </div>
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {categories.map((c, i) => {
             const Icon = categoryIcons[c.slug];
             const list = guidesInCategory(c.slug);
-            const tipCategory = {
-              plumbing: 'Plumbing',
-              'walls-and-drywall': 'Walls & Paint',
-              'doors-and-hardware': 'Doors & Hardware',
-              electrical: 'Electrical & Safety',
-            }[c.slug];
-            const tipCount = blogPosts.filter((p) => p.category === tipCategory).length;
             return (
               <article key={c.slug} className="panel flex h-full flex-col overflow-hidden">
                 <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-6 sm:pb-0">
@@ -417,12 +439,7 @@ export default function HomePage() {
                   >
                     Open chapter <ArrowRight size={15} aria-hidden />
                   </Link>
-                  <Link
-                    href="/blog/"
-                    className="spec text-muted no-underline hover:text-accentdark"
-                  >
-                    + {tipCount} {tipCategory} repair tips
-                  </Link>
+                  <span className="spec text-muted">Guides only in this chapter</span>
                 </div>
               </article>
             );
@@ -435,15 +452,14 @@ export default function HomePage() {
       </div>
 
       {/* Latest repair tips */}
-      <section className="wrap mt-14" aria-label="Latest repair tips">
+      <section className="wrap mt-14" aria-label="Latest repair tips blog"><div className="rounded-2xl border border-accent bg-accentsoft p-5 sm:p-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="spec text-accentdark">Short reads, big visuals</p>
-            <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Latest repair tips</h2>
+            <TipBadge />
+            <h2 className="mt-1 font-display text-3xl font-semibold text-ink">Repair Tips blog — latest short reads</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-              {blogPosts.length} quick tips with diagrams — what to look at first, what to do,
-              and when to call a pro. Compiled and verified against manufacturer and official
-              sources.
+              Short blog articles, separate from the step-by-step guides above — what to look at
+              first, what to do, and when to call a pro.
             </p>
           </div>
           <Link href="/blog/" className="btn-primary">
@@ -454,6 +470,7 @@ export default function HomePage() {
           {[blogPosts[0], blogPosts[8], blogPosts[28]].filter(Boolean).map((post) => (
             <BlogCard key={post.slug} post={post} index={blogPosts.indexOf(post)} />
           ))}
+        </div>
         </div>
       </section>
 

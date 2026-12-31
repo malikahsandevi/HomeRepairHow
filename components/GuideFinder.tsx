@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { ListFilter, RotateCcw, Search, SearchX, X } from 'lucide-react';
 import GuideRow, { type GuideIndexItem } from '@/components/GuideRow';
+import { GuideBadge } from '@/components/ContentBadge';
+import Link from 'next/link';
 import type { CategorySlug } from '@/lib/guides';
 
 interface CategoryTab {
@@ -63,13 +65,14 @@ export default function GuideFinder({
         <div className="panel p-5 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <div>
-              <p className="spec text-accentdark">Start here</p>
+              <GuideBadge label="Guides only" />
               <h2 className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">
                 What&rsquo;s broken?
               </h2>
             </div>
             <p className="spec text-muted" aria-live="polite">
-              Showing {filtered.length} of {items.length} guides
+              Showing {filtered.length} of {items.length} guides · tips are on the{' '}
+              <Link href="/blog/" className="font-semibold text-accentdark underline underline-offset-2">Repair Tips blog</Link>
             </p>
           </div>
 
@@ -83,7 +86,7 @@ export default function GuideFinder({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Try “running toilet”, “squeaky door”, “GFCI”…"
+              placeholder="Search step-by-step guides — “running toilet”, “GFCI”…"
               aria-label="Search repair guides"
               className="h-14 w-full appearance-none rounded-[6px] border-[1.5px] border-ink bg-paper pr-12 pl-12 text-base text-ink placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
             />
@@ -125,8 +128,8 @@ export default function GuideFinder({
         <div ref={indexRef} className="panel overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b-[1.5px] border-ink bg-paper2 px-4 py-4 sm:px-5">
             <div>
-              <p className="spec text-accentdark">Table of contents</p>
-              <h2 className="mt-0.5 font-display text-2xl font-semibold text-ink">Guide index</h2>
+              <GuideBadge label="Handbook table of contents" />
+              <h2 className="mt-0.5 font-display text-2xl font-semibold text-ink">Step-by-step guide index</h2>
             </div>
             <div
               className="chip-scroll -mx-1 flex w-full min-w-0 items-center gap-2 overflow-x-auto px-1 py-1 xl:w-auto"

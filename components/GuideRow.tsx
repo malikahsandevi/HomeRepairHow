@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck, Clock } from 'lucide-react';
 import GuideVisual from '@/components/GuideVisual';
+import { GuideBadge } from '@/components/ContentBadge';
 import type { CategorySlug } from '@/lib/guides';
 
 export interface GuideIndexItem {
@@ -57,7 +58,7 @@ export default function GuideRow({ item }: { item: GuideIndexItem }) {
   return (
     <Link
       href={`/guides/${item.slug}/`}
-      className="guide-row group grid grid-cols-[5.25rem_minmax(0,1fr)_1.25rem] items-center gap-x-3.5 gap-y-2 px-4 py-4 no-underline sm:grid-cols-[8.5rem_minmax(0,1fr)_auto_1.75rem] sm:gap-x-5 sm:px-5"
+      className="guide-row group grid border-l-4 border-l-green grid-cols-[5.25rem_minmax(0,1fr)_1.25rem] items-center gap-x-3.5 gap-y-2 px-4 py-4 no-underline sm:grid-cols-[8.5rem_minmax(0,1fr)_auto_1.75rem] sm:gap-x-5 sm:px-5"
     >
       <span className="dotgrid relative block overflow-hidden rounded-[5px] border-[1.5px] border-ink bg-paper2">
         <GuideVisual slug={item.slug} variant="thumb" decorative />
@@ -66,7 +67,7 @@ export default function GuideRow({ item }: { item: GuideIndexItem }) {
         </span>
       </span>
       <span className="min-w-0">
-        <span className="spec block text-green">{item.categoryName}</span>
+        <span className="flex flex-wrap items-center gap-2"><GuideBadge /><span className="spec text-green">{item.categoryName}</span></span>
         <span className="mt-1 block font-display text-lg leading-snug font-semibold text-ink group-hover:text-accentdark sm:text-xl">
           {item.title}
         </span>

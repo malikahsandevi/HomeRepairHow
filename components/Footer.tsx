@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { Hammer, ShieldAlert } from 'lucide-react';
+import { BookOpenCheck, Hammer, Lightbulb, ShieldAlert } from 'lucide-react';
 import { categoryIcons } from '@/components/category-icons';
 import { activeCategories, guides } from '@/lib/guides';
-import { blogPosts } from '@/lib/blog';
+import { BLOG_CATEGORIES, blogPosts } from '@/lib/blog';
 import { siteConfig } from '@/lib/site-config';
 
 export default function Footer() {
@@ -14,7 +14,7 @@ export default function Footer() {
       className="site-footer mt-20 border-t-[1.5px] border-ink"
       style={{ background: 'var(--green-panel)', color: 'var(--on-green)' }}
     >
-      <div className="wrap grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr] md:gap-8 lg:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="wrap grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
         <div>
           <p className="flex items-center gap-2.5">
             <span
@@ -43,7 +43,7 @@ export default function Footer() {
         </div>
 
         <nav aria-label="Guide chapters">
-          <p className="spec opacity-70">Guide chapters</p>
+          <p className="spec flex items-center gap-1.5 opacity-90"><BookOpenCheck size={14} aria-hidden /> Step-by-step guides</p>
           <ul className="mt-4 space-y-2.5">
             {activeCategories().map((c) => {
               const Icon = categoryIcons[c.slug];
@@ -62,13 +62,24 @@ export default function Footer() {
                 All {guides.length} guides
               </Link>
             </li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Repair Tips blog">
+          <p className="spec flex items-center gap-1.5 opacity-90"><Lightbulb size={14} aria-hidden /> Repair Tips blog</p>
+          <ul className="mt-4 space-y-2.5">
             <li>
-              <Link href="/blog/" className={`${linkCls} inline-flex items-center gap-2.5 font-semibold`}>
-                <Hammer size={16} className="flex-none opacity-80" aria-hidden />
-                Repair Tips blog ({blogPosts.length})
+              <Link href="/blog/" className={`${linkCls} font-semibold`}>
+                All {blogPosts.length} short repair tips
               </Link>
             </li>
+            {BLOG_CATEGORIES.map((c) => (
+              <li key={c}>
+                <Link href="/blog/" className={linkCls}>{c} tips</Link>
+              </li>
+            ))}
           </ul>
+          <p className="mt-3 text-xs leading-relaxed opacity-70">Short blog articles — not step-by-step guides.</p>
         </nav>
 
         <nav aria-label="Site">

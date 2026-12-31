@@ -5,6 +5,7 @@ import AdSlot from '@/components/AdSlot';
 import BlogFinder from '@/components/BlogFinder';
 import JsonLd from '@/components/JsonLd';
 import TipVisual from '@/components/TipVisual';
+import { TipBadge } from '@/components/ContentBadge';
 import { blogPosts } from '@/lib/blog';
 import { siteConfig } from '@/lib/site-config';
 import { socialCards } from '@/lib/seo';
@@ -38,14 +39,14 @@ export default function BlogIndexPage() {
 
       <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
-          <p className="spec text-accentdark">The handbook, in short reads</p>
+          <TipBadge />
           <h1 className="mt-2 font-display text-4xl leading-[1.08] font-semibold tracking-tight text-ink sm:text-5xl">
-            Repair Tips
+            Repair Tips Blog
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink2">
-            {blogPosts.length} short, visual tips for the small stuff around the house — what to
-            look at first, what to do, and when to stop and call a licensed professional. Compiled
-            from manufacturer and official sources; general information only, not personal advice.
+            {blogPosts.length} short blog articles for the small stuff around the house — quick
+            reads, separate from our deep step-by-step guides. What to look at first, what to
+            do, and when to stop and call a licensed professional.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <span className="stamp text-green">

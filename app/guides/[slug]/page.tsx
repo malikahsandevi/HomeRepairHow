@@ -54,6 +54,8 @@ import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
 import { socialCards } from '@/lib/seo';
 import { blogPosts } from '@/lib/blog';
+import { BlogCard } from '@/components/BlogFinder';
+import { GuideBadge, TipBadge } from '@/components/ContentBadge';
 
 export function generateStaticParams() {
   return guides.map((g) => ({ slug: g.slug }));
@@ -261,6 +263,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
+          <GuideBadge />
           <span className="stamp text-green">
             <CategoryIcon size={13} aria-hidden /> {category?.name}
           </span>
@@ -814,34 +817,22 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {/* Related repair tips (internal links to the blog) */}
       {relatedTips.length > 0 && (
         <section className="no-print mt-12" aria-label="Related repair tips">
-          <p className="spec text-accentdark">Short reads</p>
+          <TipBadge />
           <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
-            Related repair tips
+            Related repair tips blog
           </h2>
-          <ul className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
+          <p className="mt-1.5 text-sm text-muted">Short blog articles — not step-by-step guides like this page.</p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {relatedTips.map((p) => (
-              <li key={p.slug}>
-                <Link
-                  href={`/blog/${p.slug}/`}
-                  className="group flex items-center justify-between gap-4 px-5 py-4 no-underline transition-colors hover:bg-accentsoft"
-                >
-                  <span>
-                    <span className="spec block text-muted">{p.category} tip</span>
-                    <span className="mt-0.5 block font-display text-lg font-semibold text-ink group-hover:text-accentdark">
-                      {p.title}
-                    </span>
-                  </span>
-                  <ArrowRight size={18} aria-hidden className="flex-none text-accentdark" />
-                </Link>
-              </li>
+              <BlogCard key={p.slug} post={p} index={blogPosts.indexOf(p)} />
             ))}
-          </ul>
+          </div>
         </section>
       )}
 
       {/* Related guides */}
       <section className="no-print mt-12" aria-label="Related guides">
-        <p className="spec text-accentdark">Keep fixing</p>
+        <GuideBadge label="More guides" />
         <h2 className="mt-1 font-display text-3xl font-semibold text-ink">More from the handbook</h2>
         <div className="panel mt-5 divide-y divide-dashed divide-line overflow-hidden">
           {related.map((g) => (

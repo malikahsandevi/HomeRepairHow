@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import {
   ArrowDownUp, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, BookOpenCheck,
   CalendarCheck, Check, ChevronRight, CircleX, Clock, ExternalLink, Eye,
-  Hand, PhoneCall, RotateCcw, Tag, Wrench, type LucideIcon,
+  Hand, Lightbulb, PhoneCall, RotateCcw, Tag, Wrench, type LucideIcon,
 } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import { CopyLinkButton } from '@/components/ActionButtons';
@@ -20,6 +20,7 @@ import { getGuide } from '@/lib/guides';
 import { toIndexItem } from '@/lib/index-items';
 import { siteConfig } from '@/lib/site-config';
 import { socialCards } from '@/lib/seo';
+import { GuideBadge, TipBadge } from '@/components/ContentBadge';
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -111,6 +112,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
+              <TipBadge />
               <span className="stamp text-green">{post.category}</span>
               <span className="spec text-muted">
                 Tip No. {String(index + 1).padStart(2, '0')} of {blogPosts.length}
@@ -196,7 +198,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </ol>
             {guide && (
               <div className="border-t border-dashed border-linestrong p-4">
-                <p className="spec text-muted">Full guide</p>
+                <GuideBadge label="Full guide" />
                 <Link
                   href={`/guides/${guide.slug}/`}
                   className="mt-1.5 block font-display text-base leading-snug font-semibold text-ink no-underline hover:text-accentdark"
@@ -210,7 +212,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
         <div className="min-w-0">
           <section id="quick-answer" className="scroll-mt-24">
-            <div className="panel flex gap-4 p-5 sm:p-6">
+            <div className="flex gap-4 rounded-2xl border border-accent bg-accentsoft p-5 sm:p-6">
               <span
                 aria-hidden
                 className="flex h-11 w-11 flex-none items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-accentsoft text-accentdark"
@@ -251,20 +253,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 return (
                   <Fragment key={tip.heading}>
                   <li className="relative flex gap-3.5 sm:gap-4">
-                    {i < post.tips.length - 1 && (
-                      <span
-                        aria-hidden
-                        className="absolute top-14 -bottom-4 left-[1.3125rem] border-l-2 border-dashed border-linestrong"
-                      />
-                    )}
-                    <span
-                      aria-hidden
-                      className="z-10 flex h-11 w-11 flex-none items-center justify-center rounded-full border-[1.5px] border-ink bg-accent font-mono text-base font-bold tabular-nums"
-                      style={{ color: 'var(--on-accent)', boxShadow: 'var(--hard-shadow-sm)' }}
-                    >
-                      {i + 1}
+                    <span aria-hidden className="mt-1 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-accent" style={{ color: 'var(--on-accent)' }}>
+                      <Lightbulb size={16} />
                     </span>
-                    <div className="panel-soft min-w-0 flex-1 p-4 sm:p-5">
+                    <div className="min-w-0 flex-1 border-b border-dashed border-linestrong pb-5">
                       <div className="flex items-start gap-3.5">
                         <span className="flex flex-none flex-col items-center gap-1">
                           <span
@@ -310,7 +302,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 {post.checklistTitle}
               </h2>
             </div>
-            <ul className="panel-soft mt-4 divide-y divide-dashed divide-line overflow-hidden">
+            <ul className="mt-4 divide-y divide-dashed divide-line">
               {post.checklist.map((item) => (
                 <li key={item.label} className="flex items-start gap-3 px-5 py-3.5 leading-relaxed text-ink2">
                   {item.good ? (
@@ -430,7 +422,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {guide && (
         <section className="mt-12" aria-label="Related full guide">
-          <p className="spec text-accentdark">Go deeper</p>
+          <GuideBadge label="Go deeper — full guide" />
           <h2 className="mt-1 font-display text-3xl font-semibold text-ink">The full step-by-step guide</h2>
           <div className="panel mt-5 overflow-hidden">
             <GuideRow item={toIndexItem(guide.slug)} />
@@ -472,7 +464,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </nav>
 
       <section className="mt-12" aria-label="Related tips">
-        <p className="spec text-accentdark">Keep fixing</p>
+        <TipBadge label="More repair tips" />
         <h2 className="mt-1 font-display text-3xl font-semibold text-ink">More repair tips</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((p) => (

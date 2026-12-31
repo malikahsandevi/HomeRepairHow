@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowRight, BadgeCheck, Clock, Search, SearchX, X } from 'lucide-react';
 import TipVisual from '@/components/TipVisual';
+import { TipBadge } from '@/components/ContentBadge';
 import { BLOG_CATEGORIES, BLOG_DATE, blogPosts, readingMinutes, type BlogPost } from '@/lib/blog';
 import { formatDate } from '@/components/GuideRow';
 
@@ -11,19 +12,14 @@ export function BlogCard({ post, index }: { post: BlogPost; index?: number }) {
   return (
     <Link
       href={`/blog/${post.slug}/`}
-      className="group flex flex-col overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-card no-underline transition-transform hover:-translate-y-0.5"
-      style={{ boxShadow: 'var(--hard-shadow-sm)' }}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-linestrong bg-card no-underline transition-colors hover:border-accent" 
     >
-      <span className="dotgrid relative block border-b border-dashed border-linestrong bg-paper2 px-4 pt-3">
+      <span className="relative block bg-accentsoft px-4 pt-3">
         <TipVisual visual={post.visual} variant="thumb" decorative className="mx-auto max-h-36 w-auto" />
-        {index !== undefined && (
-          <span className="absolute top-2.5 left-2.5 flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-ink bg-accent font-mono text-xs font-bold tabular-nums" style={{ color: 'var(--on-accent)' }}>
-            {index + 1}
-          </span>
-        )}
+        <span className="absolute top-2.5 left-2.5"><TipBadge /></span>
       </span>
       <span className="flex flex-1 flex-col p-4 sm:p-5">
-        <span className="spec text-accentdark">{post.category}</span>
+        <span className="spec text-accentdark">{post.category} · short blog article{index !== undefined ? ` · No. ${index + 1}` : ''}</span>
         <span className="mt-1.5 font-display text-xl leading-snug font-semibold text-ink group-hover:text-accentdark">
           {post.title}
         </span>
@@ -57,7 +53,7 @@ export default function BlogFinder() {
     <div>
       <div className="panel p-5 sm:p-6">
         <label htmlFor="blog-search" className="spec text-accentdark">
-          Find a tip
+          Find a repair tip (blog only)
         </label>
         <div className="relative mt-2.5">
           <Search size={19} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" aria-hidden />

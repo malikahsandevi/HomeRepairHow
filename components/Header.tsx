@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Hammer, Menu, X } from 'lucide-react';
+import { ArrowUpRight, BookOpenCheck, Hammer, Lightbulb, Menu, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import LanguagePicker from '@/components/LanguagePicker';
 import { HeaderAccount } from '@/lib/auth';
@@ -88,8 +88,10 @@ export default function Header() {
               aria-current={l.active ? 'page' : undefined}
               className={`rounded-[5px] px-2.5 py-2 text-sm font-semibold whitespace-nowrap no-underline transition-colors hover:bg-accentsoft hover:text-accentdark min-[1440px]:px-3 ${
                 l.active ? 'bg-accentsoft text-accentdark' : 'text-ink2'
-              }`}
+              } ${l.href === '/blog/' ? 'ml-1 rounded-full border-[1.5px] border-ink bg-accent' : ''}`}
+              style={l.href === '/blog/' ? { color: 'var(--on-accent)' } : undefined}
             >
+              {l.href === '/blog/' && <Lightbulb size={14} className="mr-1 inline" aria-hidden />}
               {l.label}
             </Link>
           ))}
@@ -121,7 +123,7 @@ export default function Header() {
         >
           <div className="wrap py-4">
             <LanguagePicker variant="menu" />
-            <p className="spec mt-5 text-muted">Guide chapters</p>
+            <p className="spec mt-5 flex items-center gap-1.5 text-green"><BookOpenCheck size={14} aria-hidden /> Step-by-step guides</p>
             <ul className="mt-2 divide-y divide-dashed divide-line">
               {categories.map((c) => {
                 const Icon = categoryIcons[c.slug];
@@ -146,8 +148,8 @@ export default function Header() {
               <Link href="/#guide-index" onClick={() => setOpen(false)} className="btn-primary">
                 All guides
               </Link>
-              <Link href="/blog/" onClick={() => setOpen(false)} className="btn-ghost">
-                Repair Tips
+              <Link href="/blog/" onClick={() => setOpen(false)} className="btn-ghost rounded-full border-accent bg-accentsoft">
+                <Lightbulb size={15} aria-hidden /> Repair Tips blog
               </Link>
               <Link href="/about/" onClick={() => setOpen(false)} className="btn-ghost">
                 About
